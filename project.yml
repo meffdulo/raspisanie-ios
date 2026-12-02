@@ -1,0 +1,30 @@
+name: ShhSchedule
+options:
+  bundleIdPrefix: org.example
+  deploymentTarget:
+    iOS: "17.0"
+  swiftVersion: "5.9"
+  xcodeVersion: "15.0"
+
+targets:
+  ShhSchedule:
+    type: application
+    platform: iOS
+    sources: ["."]
+    
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        INFOPLIST_FILE: Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.shhschedule
+        MARKETING_VERSION: "0.12.0"
+        CURRENT_PROJECT_VERSION: 1
+        ENABLE_PREVIEWS: YES
+    dependencies:
+      - package: SwiftSoup
+
+packages:
+  SwiftSoup:
+    url: https://github.com/scinfu/SwiftSoup
+    from: 2.6.0
