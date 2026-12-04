@@ -4,7 +4,7 @@ import SwiftSoup
 enum RsreuParser {
     static func catalog(_ html: String, mode: ScheduleMode) throws -> ScheduleCatalog {
         let document = try SwiftSoup.parse(html)
-        guard let form = try document.selectFirst("form#schedule-form") else { throw ScheduleError.unexpectedFormat }
+        guard let form = try document.firstMatching("form#schedule-form") else { throw ScheduleError.unexpectedFormat }
         var filters: [ScheduleFilter] = []
         for field in try form.select("select[name], div[name]").array() {
             let name = try field.attr("name")
@@ -16,7 +16,7 @@ enum RsreuParser {
                     throw ScheduleError.unexpectedFormat
                 }
                 options = entries.compactMap { entry in
-                    let value = entry["value"] as? String ?? (entry["value"] as? Int).map(String.init)
+                    let value = entry["value"] as? String ?? (entry["value"] as? Int).map { String($0) }
                     guard let value, let label = entry["label"] as? String else { return nil }
                     return ScheduleOption(value: value, label: label.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
@@ -32,7 +32,7 @@ enum RsreuParser {
                 !["", "0", "null"].contains($0.value) && !$0.label.isEmpty && seen.insert($0.value).inserted
             }
             if name == mode.rawValue { return ScheduleCatalog(filters: filters, options: valid) }
-            let label = try field.parent()?.parent()?.selectFirst(".label")?.text() ?? name
+            let label = try field.parent()?.parent()?.firstMatching(".label")?.text() ?? name
             filters.append(ScheduleFilter(id: name, label: label, options: valid))
         }
         throw ScheduleError.unexpectedFormat
@@ -40,20 +40,20 @@ enum RsreuParser {
 
     static func week(_ html: String, selection: ScheduleSelection, monday: Date) throws -> ScheduleWeek {
         let document = try SwiftSoup.parse(html)
-        let date = try document.selectFirst("select[name=date] option[selected]")
+        let date = try document.firstMatching("select[name=date] option[selected]")
         let name = selection.mode.rawValue
-        let selected = try document.selectFirst("div[name=\(name)]")?.attr(":value")
-            ?? document.selectFirst("select[name=\(name)] option[selected]")?.attr("value")
+        let selected = try document.firstMatching("div[name=\(name)]")?.attr(":value")
+            ?? document.firstMatching("select[name=\(name)] option[selected]")?.attr("value")
         guard selected == selection.option.value,
               try date?.attr("value") == UniversityCalendar.format(monday, as: "yyyy-MM-dd") else {
             throw ScheduleError.mismatchedSelection
         }
         if selection.mode == .group, let faculty = selection.filters["faculty"] {
-            guard try document.selectFirst("select[name=faculty] option[selected]")?.attr("value") == faculty else {
+            guard try document.firstMatching("select[name=faculty] option[selected]")?.attr("value") == faculty else {
                 throw ScheduleError.mismatchedSelection
             }
         }
-        guard let table = try document.selectFirst("table.table-vertical-borders") else {
+        guard let table = try document.firstMatching("table.table-vertical-borders") else {
             throw ScheduleError.noTimetable
         }
         let rows = try table.select("tr").array()
@@ -63,8 +63,8 @@ enum RsreuParser {
         }
         for (index, header) in headers.dropFirst().enumerated() {
             let day = UniversityCalendar.addDays(index, to: monday)
-            guard try header.ownText() == UniversityCalendar.format(day, as: "EEEE", locale: "ru_RU").capitalized,
-                  try header.selectFirst("span")?.text() == UniversityCalendar.format(day, as: "d MMMM", locale: "ru_RU") else {
+            guard header.ownText() == UniversityCalendar.format(day, as: "EEEE", locale: "ru_RU").capitalized,
+                  try header.firstMatching("span")?.text() == UniversityCalendar.format(day, as: "d MMMM", locale: "ru_RU") else {
                 throw ScheduleError.unexpectedFormat
             }
         }
@@ -122,9 +122,9 @@ enum RsreuParser {
     }
 
     private static func parsePart(_ entry: Element, browsing: Bool) throws -> Part {
-        let badge = try entry.selectFirst(".schedule-lesson-type-badge")?.text() ?? ""
+        let badge = try entry.firstMatching(".schedule-lesson-type-badge")?.text() ?? ""
         let type = ["Лек.": "LECTURE", "Лаб.": "LAB", "Упр.": "PRACTICE"][badge] ?? badge
-        let remote = try entry.selectFirst(".badge-distance") != nil
+        let remote = try entry.firstMatching(".badge-distance") != nil
         let teachers = try links(entry, field: "lecturer")
         let rooms = try links(entry, field: "classroom")
         let groups = try links(entry, field: "group")
@@ -169,5 +169,11 @@ enum RsreuParser {
     private static func unique<T: Hashable>(_ values: [T]) -> [T] {
         var seen = Set<T>()
         return values.filter { seen.insert($0).inserted }
+    }
+}
+
+private extension Element {
+    func firstMatching(_ selector: String) throws -> Element? {
+        try select(selector).first()
     }
 }
