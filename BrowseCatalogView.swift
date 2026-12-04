@@ -25,14 +25,14 @@ struct BrowseCatalogView: View {
                         Spacer()
                     }
                     .frame(height: 60)
-                } else if let error = state.error, !error.isEmpty {
+                } else if !state.error.isEmpty {
                     VStack(spacing: 8) {
                         Text("⚠️")
                             .font(.system(size: 24))
                         Text(viewModel.language == .russian ? "Ошибка загрузки" : "Load failed")
                             .font(font.font(size: 15, weight: .medium))
                             .foregroundStyle(theme.primary)
-                        Text(error)
+                        Text(state.error)
                             .font(font.font(size: 12))
                             .foregroundStyle(theme.muted)
                             .multilineTextAlignment(.center)
