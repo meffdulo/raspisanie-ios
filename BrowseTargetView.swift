@@ -3,7 +3,7 @@ import SwiftUI
 struct BrowseTargetView: View {
     @EnvironmentObject var viewModel: ScheduleViewModel
     @Environment(\.theme) var theme: ScheduleTheme
-    @Environment(\.font) var font: AppFont
+    @Environment(\.appFont) var font: AppFont
     @Environment(\.language) var language: AppLanguage
     
     let mode: BrowseMode

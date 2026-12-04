@@ -9,7 +9,7 @@ struct ShhScheduleApp: App {
             ScheduleView()
                 .environmentObject(viewModel)
                 .environment(\.theme, viewModel.theme)
-                .environment(\.font, viewModel.font)
+                .environment(\.appFont, viewModel.font)
         }
     }
 }

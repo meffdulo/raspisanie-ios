@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ScheduleView: View {
-    @StateObject private var viewModel = ScheduleViewModel()
+    @EnvironmentObject var viewModel: ScheduleViewModel
     @State private var showSettings = false
     @State private var scrollPosition: CGFloat = 0
     @State private var showBrowsePicker = false
@@ -22,6 +22,7 @@ struct ScheduleView: View {
                         VStack(spacing: 0) {
                             headerView.id("top")
                             if viewModel.settings.university == "rsreu" { browseTabsView }
+                            if let mode = viewModel.browseMode { BrowseCatalogView(mode: mode, onFilterTap: { filter, options in openBrowsePicker(for: filter, options: options, mode: mode) }, onTargetTap: { viewModel.selectBrowseTarget(mode, option: $0) }).frame(height: 260) }
                             weekSelectorView
                             daySelectorView
                             Divider().background(viewModel.theme.border).padding(.vertical, 8)
@@ -54,7 +55,7 @@ struct ScheduleView: View {
         HStack {
             Button(action: { showSettings = true }) { Image(systemName: "gearshape.fill").font(.system(size: 24, weight: .medium)).foregroundStyle(viewModel.theme.primary).frame(width: 48, height: 48).contentShape(Rectangle()) }.accessibilityLabel(viewModel.language == .russian ? "Настройки" : "Settings")
             Spacer()
-            if viewModel.theme == .shhware { Image("shh_favicon").resizable().scaledToFit().frame(width: 48, height: 48).padding(12).onTapGesture { if let u = URL(string: "https://shhware.org") { UIApplication.shared.open(u) } }.accessibilityLabel("Shhware") }
+            if viewModel.theme == .shhware { Image(systemName: "calendar").resizable().scaledToFit().frame(width: 48, height: 48).padding(12).onTapGesture { if let u = URL(string: "https://shhware.org") { UIApplication.shared.open(u) } }.accessibilityLabel("Shhware") }
         }.frame(height: 48)
     }
     
@@ -100,8 +101,8 @@ struct ScheduleView: View {
         HStack {
             Text(viewModel.selectedDate.formatted(date: .complete, time: .omitted)).font(viewModel.font.font(size: 13)).foregroundStyle(viewModel.theme.muted)
             Spacer()
-            let count = viewModel.snapshot?.lessons?.filter { !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count ?? 0
-            let txt = viewModel.snapshot?.lessons == nil ? (viewModel.language == .russian ? "НЕТ ДАННЫХ" : "NO DATA") : "\(viewModel.language == .russian ? "пар" : "classes"): \(count)"
+            let count = viewModel.dayLessons?.count ?? 0
+            let txt = viewModel.dayLessons == nil ? (viewModel.language == .russian ? "НЕТ ДАННЫХ" : "NO DATA") : "\(viewModel.language == .russian ? "пар" : "classes"): \(count)"
             Text(txt).font(viewModel.font.font(size: 12)).foregroundStyle(viewModel.theme.muted)
         }
     }
@@ -111,10 +112,10 @@ struct ScheduleView: View {
         VStack(spacing: 0) {
             if let mode = viewModel.browseMode, viewModel.browseStates[mode]?.target == nil {
                 Text(viewModel.language == .russian ? "Выберите объект выше." : "Choose an item above.").font(viewModel.font.font(size: 15)).foregroundStyle(viewModel.theme.muted).frame(maxWidth: .infinity, minHeight: 100)
-            } else if viewModel.snapshot?.lessons == nil || viewModel.snapshot?.lessons?.isEmpty == true {
-                let txt = viewModel.snapshot?.lessons == nil ? (viewModel.language == .russian ? "Расписание не загружено." : "No schedule loaded.") : (viewModel.language == .russian ? "Нет пар." : "No classes.")
+            } else if viewModel.dayLessons == nil || viewModel.dayLessons?.isEmpty == true {
+                let txt = viewModel.dayLessons == nil ? (viewModel.language == .russian ? "Расписание не загружено." : "No schedule loaded.") : (viewModel.language == .russian ? "Нет пар." : "No classes.")
                 Text(txt).font(viewModel.font.font(size: 16)).foregroundStyle(viewModel.theme.primary).frame(maxWidth: .infinity, minHeight: 100).padding(.vertical, 24)
-            } else if let lessons = viewModel.snapshot?.lessons {
+            } else if let lessons = viewModel.dayLessons {
                 ForEach(Array(lessons.enumerated()), id: \.element.id) { idx, lesson in
                     LessonRowView(lesson: lesson, index: idx, selectedDate: viewModel.selectedDate, showTeachers: viewModel.showTeachers || viewModel.browseMode != nil, theme: viewModel.theme, font: viewModel.font, language: viewModel.language)
                     Divider().background(viewModel.theme.border)
@@ -126,17 +127,17 @@ struct ScheduleView: View {
                 let key = viewModel.browseCacheKey(for: target, date: viewModel.selectedDate)
                 let status: String
                 if viewModel.browsePending.contains(key) { status = viewModel.language == .russian ? "загрузка…" : "loading…" }
-                else if let err = viewModel.browseErrors[key] { status = "\(viewModel.language == .russian ? "ошибка загрузки: " : "load failed: ")\(err)\(viewModel.snapshot?.lessons != nil ? (viewModel.language == .russian ? " / кеш" : " / cache") : "")" }
+                else if let err = viewModel.browseErrors[key] { status = "\(viewModel.language == .russian ? "ошибка загрузки: " : "load failed: ")\(err)\(viewModel.dayLessons != nil ? (viewModel.language == .russian ? " / кеш" : " / cache") : "")" }
                 else if let snap = viewModel.snapshot { status = snap.status }
                 else { status = "" }
                 if !status.isEmpty { Text(status).font(viewModel.font.font(size: 12)).foregroundStyle(viewModel.theme.muted).padding(.top, 8) }
                 
                 // Room mode current/next
-                if mode == .room, let lessons = viewModel.snapshot?.lessons, Calendar.current.isDate(viewModel.selectedDate, inSameDayAs: Date()) {
+                if mode == .room, let lessons = viewModel.dayLessons, Calendar.current.isDate(viewModel.selectedDate, inSameDayAs: Date()) {
                     let now = ScheduleService.moscowTime()
                     let active = lessons.filter { les in guard let iv = les.timeInterval, let s = ScheduleService.timeFormatter.date(from: iv.start), let e = ScheduleService.timeFormatter.date(from: iv.end) else { return false }; return now >= s && now < e }
                     let next = lessons.filter { les in guard let iv = les.timeInterval, let s = ScheduleService.timeFormatter.date(from: iv.start) else { return false }; return s > now }.min { a, b in guard let as_ = a.timeInterval.flatMap({ ScheduleService.timeFormatter.date(from: $0.start) }), let bs = b.timeInterval.flatMap({ ScheduleService.timeFormatter.date(from: $0.start) }) else { return false }; return as_ < bs }
-                    let txt: String
+                    var txt: String
                     if !active.isEmpty { let le = active.compactMap { $0.timeInterval?.end }.compactMap { ScheduleService.timeFormatter.date(from: $0) }.max()!; txt = "\(viewModel.language == .russian ? "Занятие по расписанию до " : "Scheduled class until ")\(ScheduleService.timeFormatter.string(from: le))" }
                     else { txt = viewModel.language == .russian ? "Сейчас нет занятий по расписанию" : "No scheduled class now"; if let n = next, let ns = n.timeInterval?.start { txt += " / \(viewModel.language == .russian ? "следующее" : "next"): \(ns)" } }
                     Text(txt).font(viewModel.font.font(size: 12)).foregroundStyle(viewModel.theme.muted).padding(.top, 4)
@@ -228,8 +229,8 @@ struct ScheduleView: View {
 }
 
 // MARK: - Supporting Views
-struct BrowseTabButton: View { let label: String; let isActive: Bool; let action: () -> Void; @Environment(\.theme) var theme; @Environment(\.font) var font; var body: some View { Button(action: action) { Text(label).font(font.font(size: 12)).foregroundStyle(isActive ? theme.onSelected : theme.primary).frame(maxWidth: .infinity, minHeight: 32).padding(.horizontal, 8).background(isActive ? theme.selected : Color.clear) }.buttonStyle(.plain) } }
-struct ActionButton: View { let label: String; let action: () -> Void; @Environment(\.theme) var theme; @Environment(\.font) var font; var body: some View { Button(action: action) { Text(label).font(font.font(size: 13)).foregroundStyle(theme.primary).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.plain) } }
+struct BrowseTabButton: View { let label: String; let isActive: Bool; let action: () -> Void; @Environment(\.theme) var theme; @Environment(\.appFont) var font; var body: some View { Button(action: action) { Text(label).font(font.font(size: 12)).foregroundStyle(isActive ? theme.onSelected : theme.primary).frame(maxWidth: .infinity, minHeight: 32).padding(.horizontal, 8).background(isActive ? theme.selected : Color.clear) }.buttonStyle(.plain) } }
+struct ActionButton: View { let label: String; let action: () -> Void; @Environment(\.theme) var theme; @Environment(\.appFont) var font; var body: some View { Button(action: action) { Text(label).font(font.font(size: 13)).foregroundStyle(theme.primary).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.plain) } }
 struct LessonRowView: View {
     let lesson: Lesson; let index: Int; let selectedDate: Date; let showTeachers: Bool; let theme: ScheduleTheme; let font: AppFont; let language: AppLanguage
     private var isFinished: Bool { selectedDate < Calendar.current.startOfDay(for: Date()) || (Calendar.current.isDate(selectedDate, inSameDayAs: Date()) && lesson.timeInterval.map { ScheduleService.timeFormatter.date(from: $0.end)! <= ScheduleService.moscowTime() } ?? false) }
@@ -246,9 +247,9 @@ struct LessonRowView: View {
     }
 }
 struct NoteView: View { let note: String; let theme: ScheduleTheme; let font: AppFont; let language: AppLanguage; var body: some View { let label = "\(language == .russian ? "примечание" : "source note"): \(note)"; Text(label).font(font.font(size: 12)).foregroundStyle(theme.muted).environment(\.openURL, OpenURLAction { u in UIApplication.shared.open(u); return .handled }) } }
-struct PawButton: View { let action: () -> Void; @Environment(\.theme) var theme; var body: some View { Button(action: action) { Image("theme_paw_button").resizable().scaledToFit().frame(width: 100, height: 100).padding(14) }.buttonStyle(.plain).accessibilityLabel("Paw") } }
+struct PawButton: View { let action: () -> Void; @Environment(\.theme) var theme; var body: some View { Button(action: action) { Image(systemName: "pawprint.fill").resizable().scaledToFit().frame(width: 100, height: 100).padding(14) }.buttonStyle(.plain).accessibilityLabel("Paw") } }
 
 struct ThemeKey: EnvironmentKey { static let defaultValue: ScheduleTheme = .shhware }
 struct FontKey: EnvironmentKey { static let defaultValue: AppFont = .system }
-extension EnvironmentValues { var theme: ScheduleTheme { get { self[ThemeKey.self] } set { self[ThemeKey.self] = newValue } }; var font: AppFont { get { self[FontKey.self] } set { self[FontKey.self] = newValue } } }
+extension EnvironmentValues { var theme: ScheduleTheme { get { self[ThemeKey.self] } set { self[ThemeKey.self] = newValue } }; var appFont: AppFont { get { self[FontKey.self] } set { self[FontKey.self] = newValue } } }
 struct ScrollOffsetPreferenceKey: PreferenceKey { static var defaultValue: CGFloat = 0; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() } }

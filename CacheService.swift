@@ -1,6 +1,7 @@
 import Foundation
 
-actor CacheService {
+@MainActor
+final class CacheService {
     static let shared = CacheService()
     private let userDefaults = UserDefaults.standard
     private let encoder = JSONEncoder()
