@@ -47,6 +47,9 @@ struct ScheduleScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if theme == .shhware {
+                ShhwareCat().frame(height: 52)
+            }
             rule
             if let request {
                 weekControls(request)
@@ -141,6 +144,14 @@ struct ScheduleScreen: View {
                 }
                 .accessibilityLabel("Меню")
                 Spacer()
+                if theme == .shhware {
+                    Image("ShhMark")
+                        .resizable()
+                        .interpolation(.none)
+                        .frame(width: 24, height: 24)
+                        .padding(.trailing, 10)
+                        .accessibilityHidden(true)
+                }
             }
         }
         .frame(minHeight: 48)

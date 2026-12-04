@@ -33,6 +33,10 @@ final class LaunchTests: XCTestCase {
         tuesday.tap()
         let lesson = app.staticTexts["Правовое регулирование инженерной деятельности"]
         XCTAssertTrue(lesson.waitForExistence(timeout: 10))
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Shhdule — расписание группы 610"
+        attachment.lifetime = .keepAlways
+        add(attachment)
         app.buttons["Следующая неделя"].tap()
         XCTAssertTrue(app.staticTexts["Сайт вернул расписание для другого запроса."].waitForExistence(timeout: 10))
         XCTAssertFalse(lesson.exists)
