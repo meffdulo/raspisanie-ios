@@ -46,8 +46,8 @@ final class ScheduleViewModel: ObservableObject {
         d.set(language.rawValue, forKey: StorageKeys.language.rawValue)
         d.set(theme.rawValue, forKey: StorageKeys.theme.rawValue)
         d.set(font.rawValue, forKey: StorageKeys.font.rawValue)
-        self.settings = newSettings; self.showTeachers = showTeachers; self.language = language; self.theme = theme; self.font = font
-        if newSettings != settings { selectedDate = Date(); browseMode = nil; loadSnapshot(); refreshSchedule() }
+        let changed = self.settings != newSettings; self.settings = newSettings; self.showTeachers = showTeachers; self.language = language; self.theme = theme; self.font = font
+        if changed { selectedDate = Date(); browseMode = nil; loadSnapshot(); refreshSchedule() }
     }
     
     // MARK: - Main Schedule
@@ -67,11 +67,11 @@ final class ScheduleViewModel: ObservableObject {
         isLoading = true; errorMessage = nil
         Task {
             do { let week = ScheduleService.monday(selectedDate); let snap = try await scheduleService.refreshSchedule(for: settings, week: week); await MainActor.run { self.snapshot = snap; self.isLoading = false } }
-            catch { await MainActor.run { self.errorMessage = error.localizedDescription; self.isLoading = false; self.loadSnapshot() } }
+            catch { await MainActor.run { self.errorMessage = error.localizedDescription; self.isLoading = false; self.snapshot = Snapshot(title: self.snapshot?.title ?? "", lessons: self.snapshot?.lessons, status: error.localizedDescription, parity: self.snapshot?.parity ?? "") } }
         }
     }
     
-    func changeDate(_ date: Date) { selectedDate = date; loadSnapshot() }
+    func changeDate(_ date: Date) { selectedDate = date; if let mode = browseMode { loadBrowseWeek(mode) } else { loadSnapshot() } }
     
     // MARK: - Browse Mode
     
@@ -120,10 +120,10 @@ final class ScheduleViewModel: ObservableObject {
         guard let state = browseStates[mode], let target = state.target else { return }
         let key = browseCacheKey(for: target, date: selectedDate)
         guard !browsePending.contains(key) else { return }
-        if let cached = loadBrowseWeekFromCache(target, date: selectedDate), cached.lessons != nil { return }
+        if let cached = loadBrowseWeekFromCache(target, date: selectedDate) { snapshot = cached }
         browsePending.insert(key); browseErrors.removeValue(forKey: key)
         Task {
-            do { let snap = try await scheduleService.refreshBrowseWeek(target: target, date: selectedDate); await MainActor.run { self.browsePending.remove(key); if self.browseStates[mode]?.target == target && Calendar.current.isDate(ScheduleService.monday(self.selectedDate), equalTo: ScheduleService.monday(Date()), toGranularity: .weekOfYear) { self.snapshot = snap } } }
+            do { let snap = try await scheduleService.refreshBrowseWeek(target: target, date: selectedDate); await MainActor.run { self.browsePending.remove(key); self.cacheService.save(snap, forKey: key); if self.browseStates[mode]?.target == target && self.browseCacheKey(for: target, date: self.selectedDate) == key { self.snapshot = snap } } }
             catch { await MainActor.run { self.browsePending.remove(key); self.browseErrors[key] = error.localizedDescription } }
         }
     }
@@ -137,13 +137,13 @@ final class ScheduleViewModel: ObservableObject {
         let prefix = settings.isSheets ? "v4:sheets" : "v3:\(settings.faculty)"
         return "\(prefix):\(settings.group):\(ScheduleService.dateFormatter.string(from: week))"
     }
-    private func browseCacheKey(for target: BrowseTarget, date: Date) -> String {
-        "browse:\(target.mode.rawValue):\(target.option.value):\(ScheduleService.dateFormatter.string(from: date))"
+    func browseCacheKey(for target: BrowseTarget, date: Date) -> String {
+        "browse:\(target.mode.rawValue):\(target.option.value):\(ScheduleService.dateFormatter.string(from: ScheduleService.monday(date)))"
     }
-    private func loadBrowseWeekFromCache(_ target: BrowseTarget, date: Date) -> Snapshot? { nil }
+    private func loadBrowseWeekFromCache(_ target: BrowseTarget, date: Date) -> Snapshot? { cacheService.loadSnapshot(forKey: browseCacheKey(for: target, date: date)) }
     private func formattedDate(_ date: Date) -> String { let f = DateFormatter(); f.locale = language.locale; f.dateFormat = "EEE, dd MMM"; f.timeZone = TimeZone(identifier: "Europe/Moscow"); return f.string(from: date).uppercased() }
     
     private func startPeriodicRefresh() {
-        Timer.publish(every: 3600, on: .main, in: .common).autoconnect().sink { [weak self] _ in self?.refreshSchedule(); CacheService.shared.pruneCache(currentWeek: Date()) }.store(in: &cancellables)
+        Timer.publish(every: 3600, on: .main, in: .common).autoconnect().sink { [weak self] _ in Task { @MainActor in self?.refreshSchedule(); CacheService.shared.pruneCache(currentWeek: Date()) } }.store(in: &cancellables)
     }
 }
