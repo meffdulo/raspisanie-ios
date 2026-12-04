@@ -26,7 +26,10 @@ targets:
   ShhScheduleUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources:
+      - UITests
+      - path: Tests/ScheduleCoreTests/Fixtures/rsreu-610.html
+        buildPhase: resources
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

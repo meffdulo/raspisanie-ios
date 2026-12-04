@@ -5,7 +5,11 @@ import FoundationNetworking
 import SwiftSoup
 
 public struct RsreuSource: ScheduleSource {
-    public init() {}
+    private let session: URLSession
+
+    public init(session: URLSession = .shared) {
+        self.session = session
+    }
 
     public func catalog(mode: ScheduleMode, filters: [String: String]) async throws -> ScheduleCatalog {
         let html = try await download(endpoint(mode: mode, parameters: filters))
@@ -39,7 +43,7 @@ public struct RsreuSource: ScheduleSource {
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
         request.setValue("ShhSchedule-iOS/1.0", forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         guard let response = response as? HTTPURLResponse,
               response.statusCode == 200,
               response.url?.host == url.host,

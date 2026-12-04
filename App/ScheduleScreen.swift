@@ -9,17 +9,31 @@ struct ScheduleScreen: View {
     }
 
     let source: any ScheduleSource
+    let cache: ScheduleCache
     @AppStorage("homeGroup") private var homeGroup = Data()
     @AppStorage("scheduleTheme") private var themeName = ScheduleTheme.shhware.rawValue
     @State private var browseMode: ScheduleMode?
     @State private var selection: ScheduleSelection?
-    @State private var date = Date()
-    @State private var week: ScheduleWeek?
+    @State private var date: Date
+    @State private var loadedWeek: (request: Request, value: ScheduleWeek)?
     @State private var error: String?
     @State private var loading = false
     @State private var fromCache = false
     @State private var revision = 0
     @State private var showDatePicker = false
+
+    init(source: any ScheduleSource, date: Date = Date(), cache: ScheduleCache = .shared) {
+        self.source = source
+        self.cache = cache
+        _date = State(initialValue: date)
+    }
+
+    private var week: ScheduleWeek? {
+        guard let loadedWeek, let request,
+              loadedWeek.request.selection == request.selection, loadedWeek.request.monday == request.monday
+        else { return nil }
+        return loadedWeek.value
+    }
 
     private var theme: ScheduleTheme { ScheduleTheme(rawValue: themeName) ?? .shhware }
     private var monday: Date { UniversityCalendar.monday(containing: date) }
@@ -286,12 +300,10 @@ struct ScheduleScreen: View {
         guard !Task.isCancelled, request == pending else { return }
         loading = true
         error = nil
-        week = nil
         fromCache = false
-        let cache = ScheduleCache.shared
         if let saved = await cache.snapshot(for: pending.selection, monday: pending.monday),
            !Task.isCancelled, request == pending {
-            week = saved.week
+            loadedWeek = (pending, saved.week)
             fromCache = true
         }
         defer {
@@ -301,7 +313,7 @@ struct ScheduleScreen: View {
             try Task.checkCancellation()
             let incoming = try await source.week(for: pending.selection, monday: pending.monday)
             guard !Task.isCancelled, request == pending else { return }
-            week = incoming
+            loadedWeek = (pending, incoming)
             fromCache = false
             try await cache.store(incoming, for: pending.selection, monday: pending.monday)
         } catch {

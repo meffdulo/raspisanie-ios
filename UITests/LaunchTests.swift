@@ -1,9 +1,16 @@
 import XCTest
 
 final class LaunchTests: XCTestCase {
-    func testFreshLaunchOpensAndClosesGroupCatalog() {
+    private func launchWithFixture() throws -> XCUIApplication {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "rsreu-610", withExtension: "html"))
         let app = XCUIApplication()
+        app.launchEnvironment["SCHEDULE_TEST_HTML"] = try Data(contentsOf: url).base64EncodedString()
         app.launch()
+        return app
+    }
+
+    func testFreshLaunchClosesGroupCatalog() throws {
+        let app = try launchWithFixture()
         let choose = app.buttons["choose-group"]
         XCTAssertTrue(choose.waitForExistence(timeout: 10))
         choose.tap()
@@ -11,5 +18,23 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         close.tap()
         XCTAssertTrue(choose.waitForExistence(timeout: 10))
+    }
+
+    func testOpeningGroupShowsTheRightDayAndRejectsAnotherWeek() throws {
+        let app = try launchWithFixture()
+        let choose = app.buttons["choose-group"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
+        choose.tap()
+        let group = app.buttons["610"]
+        XCTAssertTrue(group.waitForExistence(timeout: 10))
+        group.tap()
+        let tuesday = app.buttons["вторник, 1 декабря"]
+        XCTAssertTrue(tuesday.waitForExistence(timeout: 10))
+        tuesday.tap()
+        let lesson = app.staticTexts["Правовое регулирование инженерной деятельности"]
+        XCTAssertTrue(lesson.waitForExistence(timeout: 10))
+        app.buttons["Следующая неделя"].tap()
+        XCTAssertTrue(app.staticTexts["Сайт вернул расписание для другого запроса."].waitForExistence(timeout: 10))
+        XCTAssertFalse(lesson.exists)
     }
 }

@@ -8,8 +8,8 @@ final class RsreuTests: XCTestCase {
         mode: .group, filters: ["faculty": "1"], option: ScheduleOption(value: "2206", label: "610")
     )
 
-    private func fixture() throws -> String {
-        let url = try XCTUnwrap(Bundle.module.url(forResource: "rsreu-610", withExtension: "html", subdirectory: "Fixtures"))
+    private func fixture(_ name: String = "rsreu-610") throws -> String {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: "html", subdirectory: "Fixtures"))
         return try String(contentsOf: url, encoding: .utf8)
     }
 
@@ -44,6 +44,14 @@ final class RsreuTests: XCTestCase {
         }
         XCTAssertThrowsError(try RsreuParser.week(html, selection: selection, monday: UniversityCalendar.addDays(7, to: monday))) {
             XCTAssertEqual($0 as? ScheduleError, .mismatchedSelection)
+        }
+    }
+
+    func testLecturerAndClassroomTimetables() throws {
+        for (mode, id) in [(ScheduleMode.lecturer, "33"), (.classroom, "113")] {
+            let selected = ScheduleSelection(mode: mode, filters: [:], option: .init(value: id, label: ""))
+            let week = try RsreuParser.week(fixture("rsreu-\(mode.rawValue)"), selection: selected, monday: monday)
+            XCTAssertTrue(week.days.flatMap { $0 }.contains { !$0.groups.isEmpty }, mode.rawValue)
         }
     }
 
