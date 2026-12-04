@@ -1,0 +1,312 @@
+import ScheduleCore
+import SwiftUI
+
+struct ScheduleScreen: View {
+    private struct Request: Equatable {
+        let selection: ScheduleSelection
+        let monday: Date
+        let revision: Int
+    }
+
+    let source: any ScheduleSource
+    @AppStorage("homeGroup") private var homeGroup = Data()
+    @AppStorage("scheduleTheme") private var themeName = ScheduleTheme.shhware.rawValue
+    @State private var browseMode: ScheduleMode?
+    @State private var selection: ScheduleSelection?
+    @State private var date = Date()
+    @State private var week: ScheduleWeek?
+    @State private var error: String?
+    @State private var loading = false
+    @State private var fromCache = false
+    @State private var revision = 0
+    @State private var showDatePicker = false
+
+    private var theme: ScheduleTheme { ScheduleTheme(rawValue: themeName) ?? .shhware }
+    private var monday: Date { UniversityCalendar.monday(containing: date) }
+    private var home: ScheduleSelection? { try? JSONDecoder().decode(ScheduleSelection.self, from: homeGroup) }
+    private var request: Request? {
+        (selection ?? home).map { Request(selection: $0, monday: monday, revision: revision) }
+    }
+    private var lessons: [Lesson] { week?.days[UniversityCalendar.dayIndex(date)] ?? [] }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            rule
+            if let request {
+                weekControls(request)
+                rule
+                ScrollView {
+                    dayContents
+                        .padding(.vertical, 12)
+                }
+                bottomBar(request)
+            } else {
+                Spacer()
+                VStack(spacing: 16) {
+                    Text("Выберите группу РГРТУ")
+                        .font(.headline)
+                    Button("[ Выбрать группу ]") { browseMode = .group }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("choose-group")
+                }
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: 720)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.background.ignoresSafeArea())
+        .foregroundStyle(theme.foreground)
+        .tint(theme.accent)
+        .font(.system(.body, design: theme.fontDesign))
+        .preferredColorScheme(theme.isDark ? .dark : .light)
+        .sheet(item: $browseMode) { mode in
+            CatalogScreen(mode: mode, source: source) { selected in
+                if selected.mode == .group {
+                    homeGroup = (try? JSONEncoder().encode(selected)) ?? homeGroup
+                    selection = nil
+                } else {
+                    selection = selected
+                }
+            }
+        }
+        .sheet(isPresented: $showDatePicker) {
+            NavigationStack {
+                DatePicker("Дата", selection: $date, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .padding()
+                    .environment(\.calendar, UniversityCalendar.calendar)
+                    .environment(\.timeZone, UniversityCalendar.calendar.timeZone)
+                    .environment(\.locale, Locale(identifier: "ru_RU"))
+                    .navigationTitle("Перейти к дате")
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Готово") { showDatePicker = false }
+                        }
+                    }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .task(id: request) {
+            await load(request)
+        }
+    }
+
+    private var rule: some View {
+        Rectangle().fill(theme.border).frame(height: 1).accessibilityHidden(true)
+    }
+
+    private var header: some View {
+        ZStack {
+            Text(request?.selection.mode.russianTitle ?? "Расписание")
+                .font(.system(.headline, design: theme.fontDesign))
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Menu {
+                    if home != nil {
+                        Button("Моя группа", systemImage: "house") { selection = nil }
+                    }
+                    ForEach(ScheduleMode.allCases) { mode in
+                        Button(mode.russianTitle) { browseMode = mode }
+                    }
+                    Picker("Тема", selection: $themeName) {
+                        ForEach(ScheduleTheme.allCases) { item in
+                            Text(item.rawValue).tag(item.rawValue)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "line.3.horizontal")
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Меню")
+                Spacer()
+            }
+        }
+        .frame(minHeight: 48)
+    }
+
+    private func weekControls(_ request: Request) -> some View {
+        VStack(spacing: 10) {
+            HStack {
+                Text(request.selection.option.label).font(.headline)
+                Spacer()
+                Text(parity).font(.caption).foregroundStyle(theme.muted)
+            }
+            HStack {
+                Button("[ < ]") { date = UniversityCalendar.addDays(-7, to: date) }
+                    .accessibilityLabel("Предыдущая неделя")
+                Spacer()
+                Button {
+                    showDatePicker = true
+                } label: {
+                    VStack(spacing: 2) {
+                        Text("\(formatted(monday, "d MMM")) – \(formatted(UniversityCalendar.addDays(6, to: monday), "d MMM"))")
+                        if monday == UniversityCalendar.monday(containing: Date()) {
+                            Text("Текущая неделя").foregroundStyle(theme.muted)
+                        }
+                    }
+                }
+                .accessibilityLabel("Выбрать дату")
+                Spacer()
+                Button("[ > ]") { date = UniversityCalendar.addDays(7, to: date) }
+                    .accessibilityLabel("Следующая неделя")
+            }
+            .font(.footnote)
+            .frame(minHeight: 44)
+            HStack(spacing: 2) {
+                ForEach(0..<7) { index in
+                    let day = UniversityCalendar.addDays(index, to: monday)
+                    let selected = UniversityCalendar.dayIndex(date) == index
+                    Button { date = day } label: {
+                        VStack(spacing: 2) {
+                            Text(formatted(day, "EEE"))
+                            Text(formatted(day, "d"))
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(selected ? theme.selectedText : theme.muted)
+                        .background(selected ? theme.selected : Color.clear)
+                        .contentShape(Rectangle())
+                    }
+                    .font(.caption)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(formatted(day, "EEEE, d MMMM"))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
+        .padding(.vertical, 12)
+    }
+
+    private var parity: String {
+        switch week?.parity {
+        case "NUMERATOR": return "Числитель"
+        case "DENOMINATOR": return "Знаменатель"
+        default: return ""
+        }
+    }
+
+    @ViewBuilder private var dayContents: some View {
+        LazyVStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(formatted(date, "yyyy-MM-dd"))
+                Spacer()
+                if week != nil { Text("Занятий: \(lessons.count)") }
+            }
+            .font(.caption)
+            .foregroundStyle(theme.muted)
+            if loading {
+                ProgressView("Обновление…")
+                    .font(.caption)
+            }
+            if let error {
+                Text(error).font(.footnote).foregroundStyle(theme.accent)
+            }
+            if fromCache {
+                Label("Сохранённое расписание", systemImage: "clock")
+                    .font(.caption)
+                    .foregroundStyle(theme.muted)
+            }
+            if week != nil && lessons.isEmpty {
+                Text("Нет занятий").padding(.vertical, 14)
+            }
+            ForEach(lessons) { lesson in
+                lessonRow(lesson)
+                rule
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func lessonRow(_ lesson: Lesson) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            let number = week?.bellTimes.firstIndex(of: lesson.time).map { String(format: "%02d / ", $0 + 1) } ?? ""
+            Text(number + lesson.time).font(.caption).foregroundStyle(theme.muted)
+            Text(lesson.title).font(.system(.body, design: theme.fontDesign))
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                if !lesson.type.isEmpty {
+                    Text(lessonType(lesson.type)).foregroundStyle(theme.lessonColor(lesson.type))
+                }
+                if !lesson.rooms.isEmpty {
+                    related(lesson.rooms, links: lesson.roomLinks, mode: .classroom)
+                }
+            }
+            .font(.subheadline)
+            if !lesson.teachers.isEmpty {
+                related(lesson.teachers, links: lesson.teacherLinks, mode: .lecturer)
+                    .font(.footnote)
+            }
+            if !lesson.groups.isEmpty {
+                Text(lesson.groups).font(.footnote).foregroundStyle(theme.muted)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder private func related(_ label: String, links: [ScheduleOption], mode: ScheduleMode) -> some View {
+        if links.isEmpty {
+            Text(label).foregroundStyle(theme.muted)
+        } else {
+            Menu {
+                ForEach(links) { option in
+                    Button(option.label) {
+                        selection = ScheduleSelection(mode: mode, filters: [:], option: option)
+                    }
+                }
+            } label: {
+                Text(label).underline().foregroundStyle(theme.muted)
+            }
+        }
+    }
+
+    private func bottomBar(_ request: Request) -> some View {
+        HStack {
+            Button("[ Обновить ]") { revision += 1 }
+            Spacer(minLength: 4)
+            Button("[ Сегодня ]") { date = Date() }
+            Spacer(minLength: 4)
+            Link("[ Источник ]", destination: source.url(for: request.selection, monday: request.monday))
+        }
+        .font(.caption)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(minHeight: 48)
+    }
+
+    private func formatted(_ date: Date, _ style: String) -> String {
+        UniversityCalendar.format(date, as: style, locale: "ru_RU")
+    }
+
+    private func lessonType(_ type: String) -> String {
+        ["LECTURE": "Лекция", "PRACTICE": "Практика", "LAB": "Лабораторная"][type] ?? type
+    }
+
+    @MainActor private func load(_ pending: Request?) async {
+        guard let pending else { return }
+        guard !Task.isCancelled, request == pending else { return }
+        loading = true
+        error = nil
+        week = nil
+        fromCache = false
+        let cache = ScheduleCache.shared
+        if let saved = await cache.snapshot(for: pending.selection, monday: pending.monday),
+           !Task.isCancelled, request == pending {
+            week = saved.week
+            fromCache = true
+        }
+        defer {
+            if !Task.isCancelled, request == pending { loading = false }
+        }
+        do {
+            try Task.checkCancellation()
+            let incoming = try await source.week(for: pending.selection, monday: pending.monday)
+            guard !Task.isCancelled, request == pending else { return }
+            week = incoming
+            fromCache = false
+            try await cache.store(incoming, for: pending.selection, monday: pending.monday)
+        } catch {
+            guard !Task.isCancelled, request == pending else { return }
+            self.error = error.localizedDescription
+        }
+    }
+}

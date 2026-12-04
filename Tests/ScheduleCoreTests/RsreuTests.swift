@@ -47,6 +47,21 @@ final class RsreuTests: XCTestCase {
         }
     }
 
+    func testCachePersistsOnlyTheRequestedWeek() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("cache.json")
+        let cache = ScheduleCache(file: file)
+        let week = try RsreuParser.week(fixture(), selection: selection, monday: monday)
+        try await cache.store(week, for: selection, monday: monday)
+
+        let reopened = ScheduleCache(file: file)
+        let matching = await reopened.snapshot(for: selection, monday: monday)
+        let another = await reopened.snapshot(for: selection, monday: UniversityCalendar.addDays(7, to: monday))
+        XCTAssertEqual(matching?.week.bellTimes, week.bellTimes)
+        XCTAssertNil(another)
+    }
+
     func testSelectionURLUsesModeAndEncodesFilters() throws {
         let teacher = ScheduleSelection(mode: .lecturer, filters: ["q": "А & Б"], option: .init(value: "33", label: ""))
         let url = RsreuSource().url(for: teacher, monday: monday)
