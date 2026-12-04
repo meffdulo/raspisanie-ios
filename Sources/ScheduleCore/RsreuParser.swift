@@ -129,6 +129,7 @@ enum RsreuParser {
         var title = clean(try entry.ownText())
         let tail = browsing ? #"(?:[,;]\s*)?(?:ауд\.|гр\.|группы?:)\s*$"# : #"\s*ауд\.$"#
         title = title.replacingOccurrences(of: tail, with: "", options: [.regularExpression, .caseInsensitive])
+            .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ",;")))
         let subgroup = #",?\s*п\.г\.\s*(\d+)\s*$"#
         var subsection = ""
         if let range = title.range(of: subgroup, options: .regularExpression) {

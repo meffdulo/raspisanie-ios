@@ -34,6 +34,10 @@ final class RsreuTests: XCTestCase {
         XCTAssertFalse(lessons.isEmpty)
         XCTAssertTrue(lessons.contains { !$0.roomLinks.isEmpty && !$0.teacherLinks.isEmpty })
         XCTAssertTrue(week.bellTimes.contains("08:10–09:45"))
+        let informatics = week.days[1].filter { $0.title.hasPrefix("Информатика") && $0.type == "LAB" }
+        XCTAssertEqual(informatics.count, 1)
+        XCTAssertEqual(informatics.first?.title, "Информатика (Часть 1)")
+        XCTAssertEqual(informatics.first?.teacherLinks.count, 2)
     }
 
     func testRejectsWrongWeekAndWrongGroup() throws {
