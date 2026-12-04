@@ -3,7 +3,7 @@ import SwiftUI
 struct BrowseCatalogView: View {
     @EnvironmentObject var viewModel: ScheduleViewModel
     @Environment(\.theme) var theme: ScheduleTheme
-    @Environment(\.font) var font: AppFont
+    @Environment(\.appFont) var font: AppFont
     
     let mode: BrowseMode
     let onFilterTap: (BrowseFilter, [BrowseOption]) -> Void
