@@ -33,9 +33,9 @@ final class LaunchTests: XCTestCase {
         title.tap()
         title.typeText("Lab report")
         app.buttons["Сохранить"].tap()
-        let task = app.buttons["Lab report"]
-        XCTAssertTrue(task.waitForExistence(timeout: 10))
-        app.buttons["Отметить выполненным"].tap()
+        let complete = app.buttons["Отметить выполненным"]
+        XCTAssertTrue(complete.waitForExistence(timeout: 10), "Saving must create an open task.")
+        complete.tap()
         XCTAssertTrue(app.buttons["Открыть задание заново"].waitForExistence(timeout: 10))
     }
 
