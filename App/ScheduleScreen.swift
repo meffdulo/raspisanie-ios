@@ -124,6 +124,12 @@ struct ScheduleScreen: View {
                     ForEach(ScheduleMode.allCases) { mode in
                         Button(mode.russianTitle) { browseMode = mode }
                     }
+                    if !lessons.isEmpty {
+                        ShareLink(item: CalendarDocument(data: CalendarExport.day(date, lessons: lessons)),
+                                  preview: SharePreview("Расписание Shhdule")) {
+                            Label("Экспорт дня в календарь", systemImage: "calendar.badge.plus")
+                        }
+                    }
                     Picker("Тема", selection: $themeName) {
                         ForEach(ScheduleTheme.allCases) { item in
                             Text(item.rawValue).tag(item.rawValue)
@@ -224,12 +230,42 @@ struct ScheduleScreen: View {
             if week != nil && lessons.isEmpty {
                 Text("Нет занятий").padding(.vertical, 14)
             }
-            ForEach(lessons) { lesson in
+            if !lessons.isEmpty {
+                TimelineView(.periodic(from: .now, by: 60)) { context in
+                    if let status = dayStatus(now: context.date) {
+                        Text(status).font(.caption).foregroundStyle(theme.accent)
+                    }
+                }
+            }
+            ForEach(lessons.indices, id: \.self) { index in
+                let lesson = lessons[index]
+                if index > 0, let previous = LessonTime(lessons[index - 1].time),
+                   let current = LessonTime(lesson.time), current.startMinute > previous.endMinute {
+                    Text("Перерыв: \(current.startMinute - previous.endMinute) мин")
+                        .font(.caption)
+                        .foregroundStyle(theme.muted)
+                }
                 lessonRow(lesson)
                 rule
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func dayStatus(now: Date) -> String? {
+        guard UniversityCalendar.calendar.isDate(now, inSameDayAs: date) else { return nil }
+        let intervals = lessons.compactMap { LessonTime($0.time)?.interval(on: date) }
+        if let current = intervals.first(where: { $0.start <= now && now < $0.end }) {
+            return "До конца пары: \(minutes(from: now, to: current.end)) мин"
+        }
+        if let next = intervals.filter({ $0.start > now }).min(by: { $0.start < $1.start }) {
+            return "До следующей пары: \(minutes(from: now, to: next.start)) мин"
+        }
+        return nil
+    }
+
+    private func minutes(from start: Date, to end: Date) -> Int {
+        Int(ceil(end.timeIntervalSince(start) / 60))
     }
 
     private func lessonRow(_ lesson: Lesson) -> some View {

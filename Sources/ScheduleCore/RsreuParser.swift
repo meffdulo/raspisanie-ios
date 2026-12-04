@@ -77,10 +77,8 @@ enum RsreuParser {
                 $0.tagName() == "td" && !$0.hasAttr("rowspan") && !$0.hasAttr("colspan")
             }) else { throw ScheduleError.unexpectedFormat }
             let times = try cells[0].children().array().map { try $0.text() }
-            guard times.count == 2,
-                  times.allSatisfy({ $0.range(of: #"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"#, options: .regularExpression) != nil }),
-                  times[0] < times[1] else { throw ScheduleError.unexpectedFormat }
             let time = times.joined(separator: "–")
+            guard times.count == 2, LessonTime(time) != nil else { throw ScheduleError.unexpectedFormat }
             bells.append(time)
             for (day, cell) in cells.dropFirst().enumerated() where try !cell.text().isEmpty {
                 days[day].append(contentsOf: try parseCell(cell, time: time, browsing: selection.mode != .group))
