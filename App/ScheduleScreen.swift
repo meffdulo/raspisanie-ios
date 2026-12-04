@@ -80,7 +80,7 @@ struct ScheduleScreen: View {
         .font(.system(.body, design: theme.fontDesign))
         .preferredColorScheme(theme.isDark ? .dark : .light)
         .sheet(item: $browseMode) { mode in
-            CatalogScreen(mode: mode, source: source) { selected in
+            CatalogScreen(mode: mode, source: activeSource(for: mode)) { selected in
                 apply(selected)
             }
         }
@@ -329,7 +329,7 @@ struct ScheduleScreen: View {
             Spacer(minLength: 4)
             Button("[ Сегодня ]") { date = Date() }
             Spacer(minLength: 4)
-            if let url = activeSource(for: request.selection).url(for: request.selection, monday: request.monday) {
+            if let url = activeSource(for: request.selection.mode).url(for: request.selection, monday: request.monday) {
                 Link("[ Источник ]", destination: url)
             }
         }
@@ -339,13 +339,16 @@ struct ScheduleScreen: View {
         .frame(minHeight: 48)
     }
 
-    private func activeSource(for selection: ScheduleSelection) -> any ScheduleSource {
-        if selection.mode == .custom { return CustomScheduleSource() }
-        return source
+    private func activeSource(for mode: ScheduleMode) -> any ScheduleSource {
+        switch mode {
+        case .custom: return CustomScheduleSource()
+        case .polytech: return PolytechScheduleSource()
+        default: return source
+        }
     }
 
     private func apply(_ selected: ScheduleSelection) {
-        if selected.mode == .group || selected.mode == .custom {
+        if selected.mode == .group || selected.mode == .custom || selected.mode == .polytech {
             homeGroup = (try? JSONEncoder().encode(selected)) ?? homeGroup
             selection = nil
         } else {
@@ -377,7 +380,7 @@ struct ScheduleScreen: View {
         }
         do {
             try Task.checkCancellation()
-            let incoming = try await activeSource(for: pending.selection).week(for: pending.selection, monday: pending.monday)
+            let incoming = try await activeSource(for: pending.selection.mode).week(for: pending.selection, monday: pending.monday)
             guard !Task.isCancelled, request == pending else { return }
             loadedWeek = (pending, incoming)
             fromCache = false

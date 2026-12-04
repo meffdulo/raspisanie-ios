@@ -71,6 +71,7 @@ extension ScheduleMode {
         case .group: return "Группы"
         case .lecturer: return "Преподаватели"
         case .classroom: return "Аудитории"
+        case .polytech: return "Политех"
         case .custom: return "Своя группа"
         }
     }

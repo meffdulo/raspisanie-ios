@@ -30,7 +30,7 @@ public enum UniversityCalendar {
 }
 
 public enum ScheduleMode: String, Codable, CaseIterable, Identifiable, Sendable {
-    case group, lecturer, classroom, custom
+    case group, lecturer, classroom, polytech, custom
     public var id: String { rawValue }
 }
 
