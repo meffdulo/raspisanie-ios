@@ -72,7 +72,7 @@ final class RsreuTests: XCTestCase {
 
     func testSelectionURLUsesModeAndEncodesFilters() throws {
         let teacher = ScheduleSelection(mode: .lecturer, filters: ["q": "А & Б"], option: .init(value: "33", label: ""))
-        let url = RsreuSource().url(for: teacher, monday: monday)
+        let url = try XCTUnwrap(RsreuSource().url(for: teacher, monday: monday))
         XCTAssertEqual(url.path, "/schedule-frame/lecturer")
         let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
         XCTAssertTrue(items.contains(URLQueryItem(name: "q", value: "А & Б")))

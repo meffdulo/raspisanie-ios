@@ -13,6 +13,7 @@ struct ScheduleScreen: View {
     @AppStorage("homeGroup") private var homeGroup = Data()
     @AppStorage("scheduleTheme") private var themeName = ScheduleTheme.shhware.rawValue
     @State private var browseMode: ScheduleMode?
+    @State private var showCustomSource = false
     @State private var selection: ScheduleSelection?
     @State private var date: Date
     @State private var loadedWeek: (request: Request, value: ScheduleWeek)?
@@ -77,13 +78,11 @@ struct ScheduleScreen: View {
         .preferredColorScheme(theme.isDark ? .dark : .light)
         .sheet(item: $browseMode) { mode in
             CatalogScreen(mode: mode, source: source) { selected in
-                if selected.mode == .group {
-                    homeGroup = (try? JSONEncoder().encode(selected)) ?? homeGroup
-                    selection = nil
-                } else {
-                    selection = selected
-                }
+                apply(selected)
             }
+        }
+        .sheet(isPresented: $showCustomSource) {
+            CustomSourceScreen(existing: home?.mode == .custom ? home : nil, onSelect: apply)
         }
         .sheet(isPresented: $showDatePicker) {
             NavigationStack {
@@ -121,9 +120,10 @@ struct ScheduleScreen: View {
                     if home != nil {
                         Button("Моя группа", systemImage: "house") { selection = nil }
                     }
-                    ForEach(ScheduleMode.allCases) { mode in
+                    ForEach(ScheduleMode.allCases.filter { $0 != .custom }) { mode in
                         Button(mode.russianTitle) { browseMode = mode }
                     }
+                    Button("Свой источник JSON") { showCustomSource = true }
                     if !lessons.isEmpty {
                         ShareLink(item: CalendarDocument(data: CalendarExport.day(date, lessons: lessons)),
                                   preview: SharePreview("Расписание Shhdule")) {
@@ -270,7 +270,7 @@ struct ScheduleScreen: View {
 
     private func lessonRow(_ lesson: Lesson) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            let number = week?.bellTimes.firstIndex(of: lesson.time).map { String(format: "%02d / ", $0 + 1) } ?? ""
+            let number = week?.bellTimes(for: UniversityCalendar.dayIndex(date)).firstIndex(of: lesson.time).map { String(format: "%02d / ", $0 + 1) } ?? ""
             Text(number + lesson.time).font(.caption).foregroundStyle(theme.muted)
             Text(lesson.title).font(.system(.body, design: theme.fontDesign))
             HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -285,6 +285,9 @@ struct ScheduleScreen: View {
             if !lesson.teachers.isEmpty {
                 related(lesson.teachers, links: lesson.teacherLinks, mode: .lecturer)
                     .font(.footnote)
+            }
+            if let note = lesson.note, !note.isEmpty {
+                Text(note).font(.footnote).foregroundStyle(theme.muted)
             }
             if !lesson.groups.isEmpty {
                 Text(lesson.groups).font(.footnote).foregroundStyle(theme.muted)
@@ -315,12 +318,28 @@ struct ScheduleScreen: View {
             Spacer(minLength: 4)
             Button("[ Сегодня ]") { date = Date() }
             Spacer(minLength: 4)
-            Link("[ Источник ]", destination: source.url(for: request.selection, monday: request.monday))
+            if let url = activeSource(for: request.selection).url(for: request.selection, monday: request.monday) {
+                Link("[ Источник ]", destination: url)
+            }
         }
         .font(.caption)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(minHeight: 48)
+    }
+
+    private func activeSource(for selection: ScheduleSelection) -> any ScheduleSource {
+        if selection.mode == .custom { return CustomScheduleSource() }
+        return source
+    }
+
+    private func apply(_ selected: ScheduleSelection) {
+        if selected.mode == .group || selected.mode == .custom {
+            homeGroup = (try? JSONEncoder().encode(selected)) ?? homeGroup
+            selection = nil
+        } else {
+            selection = selected
+        }
     }
 
     private func formatted(_ date: Date, _ style: String) -> String {
@@ -347,7 +366,7 @@ struct ScheduleScreen: View {
         }
         do {
             try Task.checkCancellation()
-            let incoming = try await source.week(for: pending.selection, monday: pending.monday)
+            let incoming = try await activeSource(for: pending.selection).week(for: pending.selection, monday: pending.monday)
             guard !Task.isCancelled, request == pending else { return }
             loadedWeek = (pending, incoming)
             fromCache = false

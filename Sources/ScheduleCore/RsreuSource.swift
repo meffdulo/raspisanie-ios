@@ -12,16 +12,19 @@ public struct RsreuSource: ScheduleSource {
     }
 
     public func catalog(mode: ScheduleMode, filters: [String: String]) async throws -> ScheduleCatalog {
+        guard mode != .custom else { throw ScheduleError.invalidTemplate }
         let html = try await download(endpoint(mode: mode, parameters: filters))
         return try RsreuParser.catalog(html, mode: mode)
     }
 
     public func week(for selection: ScheduleSelection, monday: Date) async throws -> ScheduleWeek {
-        let html = try await download(url(for: selection, monday: monday))
+        guard let url = url(for: selection, monday: monday) else { throw ScheduleError.invalidTemplate }
+        let html = try await download(url)
         return try RsreuParser.week(html, selection: selection, monday: monday)
     }
 
-    public func url(for selection: ScheduleSelection, monday: Date) -> URL {
+    public func url(for selection: ScheduleSelection, monday: Date) -> URL? {
+        guard selection.mode != .custom else { return nil }
         var parameters = selection.filters
         parameters[selection.mode.rawValue] = selection.option.value
         parameters["date"] = UniversityCalendar.format(monday, as: "yyyy-MM-dd")

@@ -30,7 +30,7 @@ public enum UniversityCalendar {
 }
 
 public enum ScheduleMode: String, Codable, CaseIterable, Identifiable, Sendable {
-    case group, lecturer, classroom
+    case group, lecturer, classroom, custom
     public var id: String { rawValue }
 }
 
@@ -78,16 +78,22 @@ public struct Lesson: Codable, Identifiable, Sendable {
     public let groups: String
     public let teacherLinks: [ScheduleOption]
     public let roomLinks: [ScheduleOption]
+    public var note: String? = nil
 }
 
 public struct ScheduleWeek: Codable, Sendable {
     public let days: [[Lesson]]
     public let bellTimes: [String]
     public let parity: String
+    var dayBellTimes: [[String]]? = nil
+
+    public func bellTimes(for day: Int) -> [String] {
+        dayBellTimes?[day] ?? bellTimes
+    }
 }
 
 public enum ScheduleError: LocalizedError {
-    case invalidResponse, noTimetable, unexpectedFormat, mismatchedSelection, malformedLesson
+    case invalidResponse, noTimetable, unexpectedFormat, mismatchedSelection, malformedLesson, invalidTemplate
 
     public var errorDescription: String? {
         switch self {
@@ -95,6 +101,7 @@ public enum ScheduleError: LocalizedError {
         case .noTimetable: return "Расписание на эту неделю не опубликовано."
         case .unexpectedFormat: return "Формат расписания изменился."
         case .mismatchedSelection: return "Сайт вернул расписание для другого запроса."
+        case .invalidTemplate: return "Укажите адрес HTTPS с параметрами {group} и {week}."
         case .malformedLesson: return "На сайте обнаружена неполная запись о занятии."
         }
     }
@@ -103,5 +110,5 @@ public enum ScheduleError: LocalizedError {
 public protocol ScheduleSource: Sendable {
     func catalog(mode: ScheduleMode, filters: [String: String]) async throws -> ScheduleCatalog
     func week(for selection: ScheduleSelection, monday: Date) async throws -> ScheduleWeek
-    func url(for selection: ScheduleSelection, monday: Date) -> URL
+    func url(for selection: ScheduleSelection, monday: Date) -> URL?
 }
