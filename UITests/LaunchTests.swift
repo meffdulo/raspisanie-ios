@@ -1,0 +1,63 @@
+import XCTest
+
+final class LaunchTests: XCTestCase {
+    private func launchWithFixture() throws -> XCUIApplication {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "rsreu-610", withExtension: "html"))
+        let app = XCUIApplication()
+        app.launchEnvironment["SCHEDULE_TEST_HTML"] = try Data(contentsOf: url).base64EncodedString()
+        app.launch()
+        return app
+    }
+
+    func testFreshLaunchClosesGroupCatalog() throws {
+        let app = try launchWithFixture()
+        let choose = app.buttons["choose-group"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
+        choose.tap()
+        let close = app.buttons["Закрыть"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        close.tap()
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
+    }
+
+    func testAddAndCompletePersonalTask() throws {
+        let app = try launchWithFixture()
+        let openTasks = app.buttons["open-tasks"]
+        XCTAssertTrue(openTasks.waitForExistence(timeout: 10))
+        openTasks.tap()
+        let addTask = app.buttons["add-task"]
+        XCTAssertTrue(addTask.waitForExistence(timeout: 10))
+        addTask.tap()
+        let title = app.textFields["task-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        title.tap()
+        title.typeText("Lab report")
+        app.buttons["Сохранить"].tap()
+        let complete = app.buttons["Отметить выполненным"]
+        XCTAssertTrue(complete.waitForExistence(timeout: 10), "Saving must create an open task.")
+        complete.tap()
+        XCTAssertTrue(app.buttons["Открыть задание заново"].waitForExistence(timeout: 10))
+    }
+
+    func testOpeningGroupShowsTheRightDayAndRejectsAnotherWeek() throws {
+        let app = try launchWithFixture()
+        let choose = app.buttons["choose-group"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
+        choose.tap()
+        let group = app.buttons["610"]
+        XCTAssertTrue(group.waitForExistence(timeout: 10))
+        group.tap()
+        let tuesday = app.buttons["вторник, 1 декабря"]
+        XCTAssertTrue(tuesday.waitForExistence(timeout: 10))
+        tuesday.tap()
+        let lesson = app.staticTexts["Правовое регулирование инженерной деятельности"]
+        XCTAssertTrue(lesson.waitForExistence(timeout: 10))
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Shhdule — расписание группы 610"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        app.buttons["Следующая неделя"].tap()
+        XCTAssertTrue(app.staticTexts["Сайт вернул расписание для другого запроса."].waitForExistence(timeout: 10))
+        XCTAssertFalse(lesson.exists)
+    }
+}

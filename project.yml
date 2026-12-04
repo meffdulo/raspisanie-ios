@@ -1,30 +1,48 @@
 name: ShhSchedule
 options:
-  bundleIdPrefix: org.example
   deploymentTarget:
     iOS: "17.0"
-  swiftVersion: "5.9"
-  xcodeVersion: "15.0"
-
+packages:
+  ScheduleCore:
+    path: .
 targets:
   ShhSchedule:
     type: application
     platform: iOS
-    sources: ["."]
-    
+    sources: [App]
     settings:
       base:
-        SWIFT_VERSION: "5.9"
-        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
-        INFOPLIST_FILE: Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Shhdule
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         PRODUCT_BUNDLE_IDENTIFIER: org.example.shhschedule
-        MARKETING_VERSION: "0.12.0"
+        MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: 1
-        ENABLE_PREVIEWS: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
     dependencies:
-      - package: SwiftSoup
-
-packages:
-  SwiftSoup:
-    url: https://github.com/scinfu/SwiftSoup
-    from: 2.6.0
+      - package: ScheduleCore
+        product: ScheduleCore
+  ShhScheduleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+      - path: Tests/ScheduleCoreTests/Fixtures/rsreu-610.html
+        buildPhase: resources
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.shhschedule.uitests
+        SWIFT_VERSION: "5.0"
+    dependencies:
+      - target: ShhSchedule
+schemes:
+  ShhSchedule:
+    build:
+      targets:
+        ShhSchedule: all
+        ShhScheduleUITests: [test]
+    test:
+      targets: [ShhScheduleUITests]
