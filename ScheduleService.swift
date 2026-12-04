@@ -79,7 +79,7 @@ actor ScheduleService {
     private func findGroupId(faculty: Int, group: String) async throws -> Int {
         let doc = try await fetchDocument("\(baseURL)?faculty=\(faculty)")
         guard let field = try doc.selectFirst("div[name=group]"),
-              let optionsJson = try field.attr(":options"),
+              let optionsJson = try? field.attr(":options"),
               let optionsData = optionsJson.data(using: .utf8),
               let options = try? JSONSerialization.jsonObject(with: optionsData) as? [[String: Any]] else {
             throw ScheduleError.groupListNotFound
@@ -99,8 +99,8 @@ actor ScheduleService {
         let weekString = Self.dateFormatter.string(from: week)
         let doc = try await fetchDocument("\(baseURL)?faculty=\(faculty)&group=\(groupId)&date=\(weekString)")
         guard let selectedGroup = try doc.selectFirst("div[name=group]")?.attr(":value"), Int(selectedGroup) == groupId,
-              let selectedFaculty = try doc.selectFirst("select[name=faculty] option[selected]")?.attr("value"), Int(selectedFaculty) == faculty,
-              let selectedWeek = try doc.selectFirst("select[name=date] option[selected]")?.attr("value"), selectedWeek == weekString else {
+              let selectedFaculty = Optional(try doc.selectFirst("select[name=faculty] option[selected]")?.attr("value")), Int(selectedFaculty) == faculty,
+              let selectedWeek = Optional(try doc.selectFirst("select[name=date] option[selected]")?.attr("value")), selectedWeek == weekString else {
             throw ScheduleError.invalidResponse
         }
         return try parseWeekTable(doc, week: week)
@@ -113,7 +113,7 @@ actor ScheduleService {
         guard headers.count >= 7 && headers.count <= 8, try headers.first()?.text() == "Время" else { throw ScheduleError.unexpectedFormat }
         let dayCount = headers.count - 1
         let weekdays = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
-        let dateFmt = DateFormatter(); dateFmt.locale = Locale(identifier: "ru_RU"); dateFmt.dateFormat = "d MMMM"
+        let dateFmt = DateFormatter(); dateFmt.timeZone = universityZone; dateFmt.locale = Locale(identifier: "ru_RU"); dateFmt.dateFormat = "d MMMM"
         for day in 0..<dayCount {
             let header = headers[day + 1]
             let expectedDate = dateFmt.string(from: Calendar.current.date(byAdding: .day, value: day, to: week)!)
@@ -178,7 +178,7 @@ actor ScheduleService {
         }
         // Targets: groups/teachers/rooms
         guard let targetSelect = try doc.selectFirst("div[name=group]"), // reused for all modes
-              let optionsJson = try targetSelect.attr(":options"),
+              let optionsJson = try? targetSelect.attr(":options"),
               let optionsData = optionsJson.data(using: .utf8),
               let options = try? JSONSerialization.jsonObject(with: optionsData) as? [[String: Any]] else {
             throw ScheduleError.groupListNotFound
@@ -210,7 +210,7 @@ actor ScheduleService {
         let subgroup = rawTitle.range(of: subgroupPattern, options: .regularExpression).flatMap { match in String(rawTitle[match]).trimmingCharacters(in: .init(charactersIn: ",.пгп ")).components(separatedBy: " ").last } ?? ""
         let cleanTitle = rawTitle.replacingOccurrences(of: subgroupPattern, with: "", options: .regularExpression)
         let parts = cleanTitle.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let title = Set(parts).joined(separator: ", ")
+        let title = parts.uniqued().joined(separator: ", ")
         guard !title.isEmpty else { throw ScheduleError.missingSubject }
         let combinedRoom = [room, distance].filter { !$0.isEmpty }.joined(separator: " / ")
         return LessonPart(title: title, type: type, room: combinedRoom, teacher: teacher, subgroup: subgroup, groups: groups)
