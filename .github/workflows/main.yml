@@ -1,23 +1,19 @@
 name: iOS build
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main, rewrite/swiftui]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  build:
-    runs-on: macos-latest
+  core:
+    runs-on: macos-15-intel
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Install xcodegen
-        run: brew install xcodegen
-      - name: Generate project
-        run: xcodegen generate
-      - name: Build
-        run: |
-          xcodebuild -project ShhSchedule.xcodeproj -scheme ShhSchedule -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-      - name: Package ipa
-        run: |
-          mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/ShhSchedule.app Payload/
-          zip -r ShhSchedule.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ShhSchedule-ipa
-          path: ShhSchedule.ipa
+      - run: swift --version
+      - run: swift test

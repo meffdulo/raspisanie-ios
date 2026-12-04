@@ -1,0 +1,281 @@
+<form method="get" action="/schedule-frame/group" id="schedule-form" >
+					<div class="table-toolbar row space-2" style="padding-bottom: 10px">
+													<div >
+								<div class="column width-3">
+									<div class="field " ><label><span class="label">Факультет</span><div class="select-wrap"><select name="faculty" onchange="this.form.group.value=''; this.form.submit();" ><option value="0"  >-- Не выбран --</option><option value="1" selected >ФРТ</option><option value="2"  >ФЭ</option><option value="3"  >ФАИТУ</option><option value="4"  >ФВТ</option><option value="5"  >ИЭФ</option><option value="10"  >ОА</option><option value="11"  >ИДО</option></select><div class="custom-select"></div></div></label></div>
+								</div>
+							</div>
+							<div class="column width-3">
+								<div class="field " ><label><span class="label">Номер группы</span><div data-component="SelectAutocomplete" class="select-autocomplete" :options="[{&quot;value&quot;:0,&quot;label&quot;:&quot;-- Не выбрана --&quot;,&quot;inputText&quot;:&quot;&quot;},{&quot;value&quot;:2206,&quot;label&quot;:&quot;610&quot;},{&quot;value&quot;:2207,&quot;label&quot;:&quot;610М&quot;},{&quot;value&quot;:2208,&quot;label&quot;:&quot;611&quot;},{&quot;value&quot;:2210,&quot;label&quot;:&quot;612&quot;},{&quot;value&quot;:2211,&quot;label&quot;:&quot;614&quot;},{&quot;value&quot;:2212,&quot;label&quot;:&quot;615&quot;},{&quot;value&quot;:2213,&quot;label&quot;:&quot;616&quot;},{&quot;value&quot;:2214,&quot;label&quot;:&quot;617&quot;},{&quot;value&quot;:2215,&quot;label&quot;:&quot;618&quot;},{&quot;value&quot;:2216,&quot;label&quot;:&quot;618М&quot;},{&quot;value&quot;:2217,&quot;label&quot;:&quot;619&quot;},{&quot;value&quot;:47,&quot;label&quot;:&quot;4818М&quot;},{&quot;value&quot;:1862,&quot;label&quot;:&quot;6011&quot;},{&quot;value&quot;:2273,&quot;label&quot;:&quot;6018М&quot;},{&quot;value&quot;:2209,&quot;label&quot;:&quot;6110&quot;},{&quot;value&quot;:2279,&quot;label&quot;:&quot;6818М&quot;},{&quot;value&quot;:48,&quot;label&quot;:&quot;310М&quot;},{&quot;value&quot;:49,&quot;label&quot;:&quot;318М&quot;},{&quot;value&quot;:36,&quot;label&quot;:&quot;410М&quot;},{&quot;value&quot;:37,&quot;label&quot;:&quot;418М&quot;},{&quot;value&quot;:1432,&quot;label&quot;:&quot;510&quot;},{&quot;value&quot;:1428,&quot;label&quot;:&quot;510М&quot;},{&quot;value&quot;:1431,&quot;label&quot;:&quot;511&quot;},{&quot;value&quot;:1430,&quot;label&quot;:&quot;512&quot;},{&quot;value&quot;:1433,&quot;label&quot;:&quot;514&quot;},{&quot;value&quot;:1434,&quot;label&quot;:&quot;515&quot;},{&quot;value&quot;:1435,&quot;label&quot;:&quot;516&quot;},{&quot;value&quot;:1436,&quot;label&quot;:&quot;518&quot;},{&quot;value&quot;:1437,&quot;label&quot;:&quot;518М&quot;},{&quot;value&quot;:1438,&quot;label&quot;:&quot;519&quot;},{&quot;value&quot;:226,&quot;label&quot;:&quot;3018М&quot;},{&quot;value&quot;:1291,&quot;label&quot;:&quot;5011&quot;},{&quot;value&quot;:1429,&quot;label&quot;:&quot;5110&quot;},{&quot;value&quot;:60,&quot;label&quot;:&quot;211&quot;},{&quot;value&quot;:63,&quot;label&quot;:&quot;213&quot;},{&quot;value&quot;:68,&quot;label&quot;:&quot;219&quot;},{&quot;value&quot;:38,&quot;label&quot;:&quot;410&quot;},{&quot;value&quot;:39,&quot;label&quot;:&quot;411&quot;},{&quot;value&quot;:46,&quot;label&quot;:&quot;412&quot;},{&quot;value&quot;:41,&quot;label&quot;:&quot;414&quot;},{&quot;value&quot;:42,&quot;label&quot;:&quot;415&quot;},{&quot;value&quot;:43,&quot;label&quot;:&quot;416&quot;},{&quot;value&quot;:44,&quot;label&quot;:&quot;418&quot;},{&quot;value&quot;:45,&quot;label&quot;:&quot;419&quot;},{&quot;value&quot;:222,&quot;label&quot;:&quot;4011&quot;},{&quot;value&quot;:40,&quot;label&quot;:&quot;4110&quot;},{&quot;value&quot;:69,&quot;label&quot;:&quot;110&quot;},{&quot;value&quot;:71,&quot;label&quot;:&quot;112&quot;},{&quot;value&quot;:72,&quot;label&quot;:&quot;113&quot;},{&quot;value&quot;:77,&quot;label&quot;:&quot;118&quot;},{&quot;value&quot;:78,&quot;label&quot;:&quot;119&quot;},{&quot;value&quot;:59,&quot;label&quot;:&quot;210&quot;},{&quot;value&quot;:62,&quot;label&quot;:&quot;212&quot;},{&quot;value&quot;:67,&quot;label&quot;:&quot;218&quot;},{&quot;value&quot;:50,&quot;label&quot;:&quot;310&quot;},{&quot;value&quot;:51,&quot;label&quot;:&quot;311&quot;},{&quot;value&quot;:53,&quot;label&quot;:&quot;313&quot;},{&quot;value&quot;:54,&quot;label&quot;:&quot;314&quot;},{&quot;value&quot;:55,&quot;label&quot;:&quot;315&quot;},{&quot;value&quot;:56,&quot;label&quot;:&quot;316&quot;},{&quot;value&quot;:57,&quot;label&quot;:&quot;318&quot;},{&quot;value&quot;:58,&quot;label&quot;:&quot;319&quot;},{&quot;value&quot;:70,&quot;label&quot;:&quot;1110&quot;},{&quot;value&quot;:61,&quot;label&quot;:&quot;2110&quot;},{&quot;value&quot;:236,&quot;label&quot;:&quot;3011&quot;},{&quot;value&quot;:52,&quot;label&quot;:&quot;3110&quot;},{&quot;value&quot;:267,&quot;label&quot;:&quot;0011&quot;},{&quot;value&quot;:79,&quot;label&quot;:&quot;014&quot;},{&quot;value&quot;:80,&quot;label&quot;:&quot;015&quot;},{&quot;value&quot;:81,&quot;label&quot;:&quot;016&quot;},{&quot;value&quot;:82,&quot;label&quot;:&quot;017&quot;},{&quot;value&quot;:73,&quot;label&quot;:&quot;114&quot;},{&quot;value&quot;:74,&quot;label&quot;:&quot;115&quot;},{&quot;value&quot;:75,&quot;label&quot;:&quot;116&quot;},{&quot;value&quot;:76,&quot;label&quot;:&quot;117&quot;},{&quot;value&quot;:64,&quot;label&quot;:&quot;214&quot;},{&quot;value&quot;:65,&quot;label&quot;:&quot;215&quot;},{&quot;value&quot;:66,&quot;label&quot;:&quot;216&quot;},{&quot;value&quot;:254,&quot;label&quot;:&quot;1011&quot;},{&quot;value&quot;:246,&quot;label&quot;:&quot;2011&quot;}]" id="field-group" placeholder="-- Не выбрана --"  name="group" :value="2206" ><input type="text" autocomplete="off" spellcheck="false" value="610" id="field-group" placeholder="-- Не выбрана --" ><i class="mdi"></i></div></label></div>
+							</div>
+							<div class="column" style="width: 220px;">
+								<div class="field " ><label><span class="label">Неделя</span><div class="select-wrap"><select name="date" onchange="updateDate()" ><option value=""  >-- Не выбрана --</option><option value="2026-08-31"  >31.08.2026, числ.</option><option value="2026-09-07"  >07.09.2026, знам.</option><option value="2026-09-14"  >14.09.2026, числ.</option><option value="2026-09-21"  >21.09.2026, знам.</option><option value="2026-09-28"  >28.09.2026, числ.</option><option value="2026-10-05"  >05.10.2026, знам.</option><option value="2026-10-12"  >12.10.2026, числ.</option><option value="2026-10-19"  >19.10.2026, знам.</option><option value="2026-10-26"  >26.10.2026, числ.</option><option value="2026-11-02"  >02.11.2026, знам.</option><option value="2026-11-09"  >09.11.2026, числ.</option><option value="2026-11-16"  >16.11.2026, знам.</option><option value="2026-11-23"  >23.11.2026, числ.</option><option value="2026-11-30" selected >30.11.2026, знам. (текущая)</option><option value="2026-12-07"  >07.12.2026, числ.</option><option value="2026-12-14"  >14.12.2026, знам.</option><option value="2026-12-21"  >21.12.2026</option></select><div class="custom-select"></div></div></label></div>
+							</div>
+																			<div style="color: #576f7e; opacity: 0.8; font-size: 0.8rem; line-height: 1.4rem; margin-top: 18px; padding-left: 25px;" class="column">
+								<div>C - Центральный корпус</div>
+								<div>L - Лабораторный корпус</div>
+							</div>
+							<div style="color: #576f7e; opacity: 0.8; font-size: 0.8rem; line-height: 1.4rem; margin-top: 18px;" class="column">
+								<div>B - Бизнес-инкубатор</div>
+								<div>F - Первый корпус</div>
+							</div>
+																	</div>
+				</form>
+<table class="table table-links-no-underline table-vertical-borders">
+					<tr class="table-row-height-large">
+						<th>Время</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">30 ноября</span>
+								Понедельник
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">1 декабря</span>
+								Вторник
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">2 декабря</span>
+								Среда
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">3 декабря</span>
+								Четверг
+							</th>
+													<th style="width: 200px" class="schedule-column-today">
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">4 декабря</span>
+								Пятница
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">5 декабря</span>
+								Суббота
+							</th>
+											</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">08:10</div>
+									<div style="min-height: 35px;">09:45</div>
+															</td>
+																																<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br><a
+														href="/schedule-frame/lecturer?lecturer=33&amp;date=2026-11-30"
+													>проф. Гришко А.Я.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=113&amp;date=2026-11-30"
+														>130&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Элективные дисциплины по физической культуре и спорту, <a
+															href="/schedule-frame/classroom?classroom=430&amp;date=2026-11-30"
+														>Спортзал&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">09:55</div>
+									<div style="min-height: 35px;">11:30</div>
+															</td>
+																																<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>История России,<br><a
+														href="/schedule-frame/lecturer?lecturer=22&amp;date=2026-11-30"
+													>доц. Пылькин В.А.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=99&amp;date=2026-11-30"
+														>324&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-2" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-microscope table-icon"></i>Лаб.
+												</span>Информатика (Часть 1), п.г.&nbsp;1,<br><a
+														href="/schedule-frame/lecturer?lecturer=1809&amp;date=2026-11-30"
+													>доц. Никичкин Б.В.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=114&amp;date=2026-11-30"
+														>111&nbsp;C</a>
+																																				</div>
+																																											<div class="schedule-cell-subgroup-item"> 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-microscope table-icon"></i>Лаб.
+												</span>Информатика (Часть 1), п.г.&nbsp;2,<br><a
+														href="/schedule-frame/lecturer?lecturer=57&amp;date=2026-11-30"
+													>доц. Макаров Н.П.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=114&amp;date=2026-11-30"
+														>111&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>Правовое регулирование инженерной деятельности,<br><a
+														href="/schedule-frame/lecturer?lecturer=33&amp;date=2026-11-30"
+													>проф. Гришко А.Я.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=99&amp;date=2026-11-30"
+														>324&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>Математика,<br><a
+														href="/schedule-frame/lecturer?lecturer=21&amp;date=2026-11-30"
+													>доц. Сафошкин А.С.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=102&amp;date=2026-11-30"
+														>465&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Элективные дисциплины по физической культуре и спорту, <a
+															href="/schedule-frame/classroom?classroom=430&amp;date=2026-11-30"
+														>Спортзал&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">11:40</div>
+									<div style="min-height: 35px;">13:15</div>
+															</td>
+																																<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>История России,<br><a
+														href="/schedule-frame/lecturer?lecturer=22&amp;date=2026-11-30"
+													>доц. Пылькин В.А.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=109&amp;date=2026-11-30"
+														>402&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>История России,<br><a
+														href="/schedule-frame/lecturer?lecturer=22&amp;date=2026-11-30"
+													>доц. Пылькин В.А.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=123&amp;date=2026-11-30"
+														>441&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Иностранный язык, Иностранный язык, п.г.&nbsp;1,<br><a
+														href="/schedule-frame/lecturer?lecturer=50&amp;date=2026-11-30"
+													>ст. преп. Термышева Е.Н.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=122&amp;date=2026-11-30"
+														>322&nbsp;C</a>
+																																				</div>
+																																											<div class="schedule-cell-subgroup-item"> 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Иностранный язык, Иностранный язык, п.г.&nbsp;2,<br><a
+														href="/schedule-frame/lecturer?lecturer=51&amp;date=2026-11-30"
+													>ст. преп. ИнЯз Тюваева Е.В.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=105&amp;date=2026-11-30"
+														>261а&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>Информатика (Часть 1),<br><a
+														href="/schedule-frame/lecturer?lecturer=45&amp;date=2026-11-30"
+													>доц. Жулева С.Ю.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=221&amp;date=2026-11-30"
+														>206-1&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>Физика,<br><a
+														href="/schedule-frame/lecturer?lecturer=40&amp;date=2026-11-30"
+													>доц. Черкасова Ю.В.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=103&amp;date=2026-11-30"
+														>358&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">13:35</div>
+									<div style="min-height: 35px;">15:10</div>
+															</td>
+																																<td></td>
+																																								<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Математика,<br><a
+														href="/schedule-frame/lecturer?lecturer=21&amp;date=2026-11-30"
+													>доц. Сафошкин А.С.</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=113&amp;date=2026-11-30"
+														>130&nbsp;C</a>
+																																				</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">15:20</div>
+									<div style="min-height: 35px;">16:55</div>
+															</td>
+																																<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">17:05</div>
+									<div style="min-height: 35px;">18:40</div>
+															</td>
+																																<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div > 												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>История России (СДО)<br><span class="badge-distance">Дистанционное обучение</span>											</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">18:50</div>
+									<div style="min-height: 35px;">20:15</div>
+															</td>
+																																<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">20:25</div>
+									<div style="min-height: 35px;">21:50</div>
+															</td>
+																																<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+									</table>
