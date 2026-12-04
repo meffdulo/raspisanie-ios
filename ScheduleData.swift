@@ -1,7 +1,8 @@
 import Foundation
 
 struct Lesson: Codable, Equatable, Identifiable {
-    let id = UUID()
+    var id = UUID()
+    var day: Int = 0
     let time: String
     let title: String
     let type: String
@@ -26,7 +27,7 @@ struct Lesson: Codable, Equatable, Identifiable {
     }
 }
 
-struct Snapshot: Equatable {
+struct Snapshot: Codable, Equatable {
     let title: String
     let lessons: [Lesson]?
     let status: String
@@ -60,7 +61,7 @@ struct BrowseOption: Equatable, Identifiable {
     let label: String
 }
 
-struct BrowseFilter { let name: String; let label: String; let options: [BrowseOption] }
+struct BrowseFilter: Identifiable { var id: String { name }; let name: String; let label: String; let options: [BrowseOption] }
 struct BrowseCatalog { let filters: [BrowseFilter]; let targets: [BrowseOption] }
 struct BrowseTarget: Equatable { let mode: BrowseMode; let option: BrowseOption; let filters: [String: String] }
 
