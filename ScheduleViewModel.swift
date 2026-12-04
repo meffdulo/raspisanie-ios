@@ -20,6 +20,7 @@ final class ScheduleViewModel: ObservableObject {
     @Published var showTerminal = false
     @Published var scheduleScrollPosition: CGFloat = 0
     
+    var dayLessons: [Lesson]? { var cal = Calendar(identifier: .iso8601); cal.timeZone = TimeZone(identifier: "Europe/Moscow")!; let day = (cal.component(.weekday, from: selectedDate) + 5) % 7; return snapshot?.lessons?.filter { $0.day == day } }
     private let scheduleService = ScheduleService.shared
     private let cacheService = CacheService.shared
     private var cancellables = Set<AnyCancellable>()
