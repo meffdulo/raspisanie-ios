@@ -22,15 +22,18 @@ final class LaunchTests: XCTestCase {
 
     func testAddAndCompletePersonalTask() throws {
         let app = try launchWithFixture()
-        app.buttons["Меню"].tap()
-        app.buttons["Задания"].tap()
-        app.buttons["add-task"].tap()
+        let openTasks = app.buttons["open-tasks"]
+        XCTAssertTrue(openTasks.waitForExistence(timeout: 10))
+        openTasks.tap()
+        let addTask = app.buttons["add-task"]
+        XCTAssertTrue(addTask.waitForExistence(timeout: 10))
+        addTask.tap()
         let title = app.textFields["task-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 10))
         title.tap()
         title.typeText("Lab report")
         app.buttons["Сохранить"].tap()
-        let task = app.buttons.containing(.staticText, identifier: "Lab report").firstMatch
+        let task = app.buttons["Lab report"]
         XCTAssertTrue(task.waitForExistence(timeout: 10))
         app.buttons["Отметить выполненным"].tap()
         XCTAssertTrue(app.buttons["Открыть задание заново"].waitForExistence(timeout: 10))

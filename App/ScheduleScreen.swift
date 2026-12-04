@@ -132,10 +132,6 @@ struct ScheduleScreen: View {
                         Button(mode.russianTitle) { browseMode = mode }
                     }
                     Button("Свой источник JSON") { showCustomSource = true }
-                    Button("Задания", systemImage: "checklist") {
-                        taskDraft = nil
-                        showTasks = true
-                    }
                     if !lessons.isEmpty {
                         ShareLink(item: CalendarDocument(data: CalendarExport.day(date, lessons: lessons)),
                                   preview: SharePreview("Расписание Shhdule")) {
@@ -150,9 +146,21 @@ struct ScheduleScreen: View {
                 } label: {
                     Image(systemName: "line.3.horizontal")
                         .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Меню")
                 Spacer()
+                Button {
+                    taskDraft = nil
+                    showTasks = true
+                } label: {
+                    Image(systemName: "checklist")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Задания")
+                .accessibilityIdentifier("open-tasks")
                 if theme == .shhware {
                     Image("ShhMark")
                         .resizable()

@@ -87,6 +87,7 @@ struct TaskScreen: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel(item.title)
                 }
             }
             .onDelete { offsets in
