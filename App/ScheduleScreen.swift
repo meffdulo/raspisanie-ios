@@ -14,6 +14,8 @@ struct ScheduleScreen: View {
     @AppStorage("scheduleTheme") private var themeName = ScheduleTheme.shhware.rawValue
     @State private var browseMode: ScheduleMode?
     @State private var showCustomSource = false
+    @State private var showTasks = false
+    @State private var taskDraft: PersonalTask?
     @State private var selection: ScheduleSelection?
     @State private var date: Date
     @State private var loadedWeek: (request: Request, value: ScheduleWeek)?
@@ -84,6 +86,9 @@ struct ScheduleScreen: View {
                 apply(selected)
             }
         }
+        .sheet(isPresented: $showTasks) {
+            TaskScreen(date: date, initialDraft: taskDraft)
+        }
         .sheet(isPresented: $showCustomSource) {
             CustomSourceScreen(existing: home?.mode == .custom ? home : nil, onSelect: apply)
         }
@@ -127,6 +132,10 @@ struct ScheduleScreen: View {
                         Button(mode.russianTitle) { browseMode = mode }
                     }
                     Button("Свой источник JSON") { showCustomSource = true }
+                    Button("Задания", systemImage: "checklist") {
+                        taskDraft = nil
+                        showTasks = true
+                    }
                     if !lessons.isEmpty {
                         ShareLink(item: CalendarDocument(data: CalendarExport.day(date, lessons: lessons)),
                                   preview: SharePreview("Расписание Shhdule")) {
@@ -305,6 +314,14 @@ struct ScheduleScreen: View {
             }
         }
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("Добавить задание к паре", systemImage: "plus") {
+                let start = LessonTime(lesson.time)?.interval(on: date).start
+                taskDraft = PersonalTask(date: start ?? date, timed: start != nil, lesson: lesson.title)
+                showTasks = true
+            }
+        }
     }
 
     @ViewBuilder private func related(_ label: String, links: [ScheduleOption], mode: ScheduleMode) -> some View {

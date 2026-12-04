@@ -20,6 +20,22 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(choose.waitForExistence(timeout: 10))
     }
 
+    func testAddAndCompletePersonalTask() throws {
+        let app = try launchWithFixture()
+        app.buttons["Меню"].tap()
+        app.buttons["Задания"].tap()
+        app.buttons["add-task"].tap()
+        let title = app.textFields["task-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        title.tap()
+        title.typeText("Lab report")
+        app.buttons["Сохранить"].tap()
+        let task = app.buttons.containing(.staticText, identifier: "Lab report").firstMatch
+        XCTAssertTrue(task.waitForExistence(timeout: 10))
+        app.buttons["Отметить выполненным"].tap()
+        XCTAssertTrue(app.buttons["Открыть задание заново"].waitForExistence(timeout: 10))
+    }
+
     func testOpeningGroupShowsTheRightDayAndRejectsAnotherWeek() throws {
         let app = try launchWithFixture()
         let choose = app.buttons["choose-group"]
