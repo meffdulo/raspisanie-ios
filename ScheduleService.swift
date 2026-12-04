@@ -99,8 +99,8 @@ actor ScheduleService {
         let weekString = Self.dateFormatter.string(from: week)
         let doc = try await fetchDocument("\(baseURL)?faculty=\(faculty)&group=\(groupId)&date=\(weekString)")
         guard let selectedGroup = try doc.selectFirst("div[name=group]")?.attr(":value"), Int(selectedGroup) == groupId,
-              let selectedFaculty = Optional(try doc.selectFirst("select[name=faculty] option[selected]")?.attr("value")), Int(selectedFaculty) == faculty,
-              let selectedWeek = Optional(try doc.selectFirst("select[name=date] option[selected]")?.attr("value")), selectedWeek == weekString else {
+              let selectedFaculty = try doc.selectFirst("select[name=faculty] option[selected]")?.attr("value"), Int(selectedFaculty) == faculty,
+              let selectedWeek = try doc.selectFirst("select[name=date] option[selected]")?.attr("value"), selectedWeek == weekString else {
             throw ScheduleError.invalidResponse
         }
         return try parseWeekTable(doc, week: week)
@@ -108,8 +108,8 @@ actor ScheduleService {
     
     private func parseWeekTable(_ doc: Document, week: Date) throws -> ParsedWeek {
         guard let table = try doc.selectFirst("table.table-vertical-borders") else { throw ScheduleError.noTimetable }
-        let rows = try table.select("tr")
-        let headers = rows.first()?.children().filter { $0.tagName() == "th" } ?? []
+        let rows = try table.select("tr").array()
+        let headers = rows.first?.children().array().filter { $0.tagName() == "th" } ?? []
         guard headers.count >= 7 && headers.count <= 8, try headers.first()?.text() == "Время" else { throw ScheduleError.unexpectedFormat }
         let dayCount = headers.count - 1
         let weekdays = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
@@ -117,20 +117,20 @@ actor ScheduleService {
         for day in 0..<dayCount {
             let header = headers[day + 1]
             let expectedDate = dateFmt.string(from: Calendar.current.date(byAdding: .day, value: day, to: week)!)
-            if try header.ownText() != weekdays[day] || header.selectFirst("span")?.text() != expectedDate { throw ScheduleError.unexpectedDates }
+            if try (header.ownText() != weekdays[day] || header.selectFirst("span")?.text() != expectedDate) { throw ScheduleError.unexpectedDates }
         }
         var days: [[Lesson]] = Array(repeating: [], count: 7)
         for row in rows.dropFirst() {
-            let cells = row.children().filter { $0.tagName() == "td" }
+            let cells = row.children().array().filter { $0.tagName() == "td" }
             guard cells.count == dayCount + 1, !cells.contains(where: { $0.hasAttr("colspan") || $0.hasAttr("rowspan") }) else { throw ScheduleError.unexpectedRow }
-            let timeCells = try cells.first()?.children().map { try $0.text() } ?? []
+            let timeCells = try cells.first?.children().array().map { try $0.text() } ?? []
             guard timeCells.count == 2, timeCells.allSatisfy({ $0.range(of: #"^\d{2}:\d{2}$"#, options: .regularExpression) != nil }),
                   let start = Self.timeFormatter.date(from: timeCells[0]), let end = Self.timeFormatter.date(from: timeCells[1]), end > start else { throw ScheduleError.invalidTime }
             let timeString = "\(timeCells[0])–\(timeCells[1])"
             for day in 0..<dayCount {
                 let cell = cells[day + 1]
-                guard !try cell.text().isEmpty else { continue }
-                let lessons = cell.children().filter { $0.tagName() == "div" }
+                guard !(try cell.text()).isEmpty else { continue }
+                let lessons = cell.children().array().filter { $0.tagName() == "div" }
                 guard !lessons.isEmpty else { throw ScheduleError.invalidCell }
                 let parsedLessons = try lessons.map { try parseLesson($0, browsing: false) }
                 let grouped = Dictionary(grouping: parsedLessons) { LessonKey(title: $0.title, type: $0.type) }
@@ -165,7 +165,7 @@ actor ScheduleService {
         let filterNames = mode == .group ? ["faculty", "department"] : (mode == .teacher ? ["faculty", "department"] : ["building"])
         for fname in filterNames {
             guard let select = try doc.selectFirst("select[name=\(fname)]") else { continue }
-            let options = try select.select("option").compactMap { opt -> BrowseOption? in
+            let options = try select.select("option").array().compactMap { opt -> BrowseOption? in
                 let val = try opt.attr("value")
                 let label = try opt.text().trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !val.isEmpty, val != "0" else { return nil }
@@ -198,10 +198,10 @@ actor ScheduleService {
         if let badge = try element.selectFirst(".schedule-lesson-type-badge")?.text() {
             switch badge { case "Лек.": type = "LECTURE"; case "Лаб.": type = "LAB"; case "Упр.": type = "PRACTICE"; default: type = badge }
         } else { type = "" }
-        let teacher = try element.select("a[href*=lecturer=]").map { normalize(try $0.text()) }.joined(separator: ", ")
-        let room = try element.select("a[href*=classroom=]").map { normalize(try $0.text()) }.joined(separator: ", ")
+        let teacher = try element.select("a[href*=lecturer=]").array().map { normalize(try $0.text()) }.joined(separator: ", ")
+        let room = try element.select("a[href*=classroom=]").array().map { normalize(try $0.text()) }.joined(separator: ", ")
         let distance = try element.selectFirst(".badge-distance") != nil ? "REMOTE" : ""
-        let groups = try element.select("a[href*=group=]").map { normalize(try $0.text()) }.uniqued().joined(separator: ", ")
+        let groups = try element.select("a[href*=group=]").array().map { normalize(try $0.text()) }.uniqued().joined(separator: ", ")
         var rawTitle = normalize(try element.ownText()).replacingOccurrences(of: "ауд.", with: "").trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: ",")))
         if browsing {
             rawTitle = rawTitle.replacingOccurrences(of: #"(?:[,;]\s*)?(?:ауд\.|гр\.|группы?:)\s*$"#, with: "", options: [.regularExpression, .caseInsensitive]).trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: ",")))
