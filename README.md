@@ -16,6 +16,10 @@ xcodebuild test -project ShhSchedule.xcodeproj -scheme ShhSchedule \
 
 GitHub Actions запускает модульные тесты, тестирует приложение на симуляторе, затем архивирует сборку для iPhone. Артефакт `ShhSchedule-unsigned-ipa` содержит неподписанный IPA. Для установки на устройство нужен IPA, подписанный с подходящим профилем Apple. Для подписанной сборки откройте сгенерированный проект в Xcode, укажите команду Apple Developer и подходящий Bundle ID в Signing & Capabilities, затем создайте архив и экспортируйте его из Organizer. Журналы Xcode и результат тестов доступны в артефакте `xcode-diagnostics`.
 
+## iOS 1.1.1
+
+Из [Android-релиза v1.1.1](https://github.com/kiran-why/Shhdule/compare/v1.1.0-prototype.10...v1.1.1) адаптированы новые кнопки недели, отметка выбранного дня и меню действий с заданием с подтверждением удаления. Идентификатор приложения, формат сохранённых заданий и загрузка расписания не менялись. Журнал, виджеты и новые анимации Android в эту iOS-версию не входят.
+
 ## Сверка с Android
 
 Ориентир — [shh-schedule v1.1.0-prototype.10](https://github.com/kiran-why/shh-schedule/releases/tag/v1.1.0-prototype.10), коммит `deedc0707f42c3e12ca246180d56dd930d7b0c93`. APK релиза имеет SHA-256 `7f65a84a5a65f6e291d502ae3534c7343ca5ca75e505f8d091d15b485815fb2f`. Для интерфейса использованы экраны и палитры из репозитория Android. Старый iOS-код сохранён в ветке `archive/legacy-ios`.

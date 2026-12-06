@@ -182,7 +182,12 @@ struct ScheduleScreen: View {
                 Text(parity).font(.caption).foregroundStyle(theme.muted)
             }
             HStack {
-                Button("[ < ]") { date = UniversityCalendar.addDays(-7, to: date) }
+                Button {
+                    date = UniversityCalendar.addDays(-7, to: date)
+                } label: {
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
                     .accessibilityLabel("Предыдущая неделя")
                 Spacer()
                 Button {
@@ -197,7 +202,12 @@ struct ScheduleScreen: View {
                 }
                 .accessibilityLabel("Выбрать дату")
                 Spacer()
-                Button("[ > ]") { date = UniversityCalendar.addDays(7, to: date) }
+                Button {
+                    date = UniversityCalendar.addDays(7, to: date)
+                } label: {
+                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
                     .accessibilityLabel("Следующая неделя")
             }
             .font(.footnote)
@@ -208,12 +218,21 @@ struct ScheduleScreen: View {
                     let selected = UniversityCalendar.dayIndex(date) == index
                     Button { date = day } label: {
                         VStack(spacing: 2) {
+                            Image(systemName: "triangle.fill")
+                                .rotationEffect(.degrees(180))
+                                .font(.system(size: 6))
+                                .opacity(selected ? 1 : 0)
+                                .accessibilityHidden(true)
                             Text(formatted(day, "EEE"))
-                            Text(formatted(day, "d"))
+                            Text(formatted(day, "d")).monospacedDigit()
                         }
+                        .fontWeight(selected ? .bold : .regular)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(selected ? theme.selectedText : theme.muted)
-                        .background(selected ? theme.selected : Color.clear)
+                        .background(selected ? theme.selected : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: 6))
                         .contentShape(Rectangle())
                     }
                     .font(.caption)

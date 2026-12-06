@@ -18,6 +18,7 @@ struct TaskScreen: View {
     @AppStorage("personalTasks.v1") private var stored = Data()
     @State private var draft: PersonalTask?
     @State private var presentedDraft = false
+    @State private var pendingDeletion: PersonalTask?
 
     private var tasks: [PersonalTask] {
         (try? JSONDecoder().decode([PersonalTask].self, from: stored)) ?? []
@@ -50,6 +51,17 @@ struct TaskScreen: View {
         .sheet(item: $draft) { item in
             TaskEditor(item: item, onSave: save)
         }
+        .alert("Удалить задание?", isPresented: Binding(
+            get: { pendingDeletion != nil },
+            set: { if !$0 { pendingDeletion = nil } }
+        ), presenting: pendingDeletion) { item in
+            Button("Удалить", role: .destructive) {
+                write(tasks.filter { $0.id != item.id })
+            }
+            Button("Отмена", role: .cancel) {}
+        } message: { item in
+            Text(item.title)
+        }
         .onAppear {
             if !presentedDraft, let initialDraft {
                 presentedDraft = true
@@ -62,37 +74,59 @@ struct TaskScreen: View {
         let sorted = tasks.sorted { $0.date < $1.date }
         return Section(title) {
             ForEach(sorted) { item in
-                HStack {
+                HStack(alignment: .top, spacing: 4) {
+                    Button {
+                        draft = item
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.title)
+                                .foregroundStyle(item.done ? Color.secondary : Color.primary)
+                            Text(deadline(item)).font(.caption).foregroundStyle(.secondary)
+                            if let lesson = item.lesson {
+                                Text(lesson).font(.caption).foregroundStyle(.secondary)
+                            }
+                            if !item.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                Text(item.details).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
                     Button {
                         var changed = item
                         changed.done.toggle()
                         save(changed)
                     } label: {
                         Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(item.done ? "Открыть задание заново" : "Отметить выполненным")
-                    Button {
-                        draft = item
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.title).foregroundStyle(.primary)
-                            Text(deadline(item)).font(.caption).foregroundStyle(.secondary)
-                            if let lesson = item.lesson {
-                                Text(lesson).font(.caption).foregroundStyle(.secondary)
-                            }
+                    Menu {
+                        Button("Изменить", systemImage: "pencil") { draft = item }
+                        Button(role: .destructive) {
+                            pendingDeletion = item
+                        } label: {
+                            Label("Удалить", systemImage: "trash")
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
-                    .accessibilityLabel(item.title)
+                    .accessibilityLabel("Действия с заданием")
+                    .accessibilityIdentifier("task-actions")
                 }
-            }
-            .onDelete { offsets in
-                let removed = Set(offsets.map { sorted[$0].id })
-                write(self.tasks.filter { !removed.contains($0.id) })
+                .swipeActions(allowsFullSwipe: false) {
+                    Button(role: .destructive) {
+                        pendingDeletion = item
+                    } label: {
+                        Label("Удалить", systemImage: "trash")
+                    }
+                }
             }
         }
     }

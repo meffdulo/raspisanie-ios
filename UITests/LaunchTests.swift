@@ -39,6 +39,40 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(app.buttons["Открыть задание заново"].waitForExistence(timeout: 10))
     }
 
+    func testTaskMenuRequiresConfirmationBeforeDeleting() throws {
+        let app = try launchWithFixture()
+        let openTasks = app.buttons["open-tasks"]
+        XCTAssertTrue(openTasks.waitForExistence(timeout: 10))
+        openTasks.tap()
+        let addTask = app.buttons["add-task"]
+        XCTAssertTrue(addTask.waitForExistence(timeout: 10))
+        addTask.tap()
+        let title = app.textFields["task-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        title.tap()
+        title.typeText("Keep this task")
+        app.buttons["Сохранить"].tap()
+
+        let actions = app.buttons["task-actions"]
+        XCTAssertTrue(actions.waitForExistence(timeout: 10))
+        actions.tap()
+        let remove = app.buttons["Удалить"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 10))
+        remove.tap()
+        var confirmation = app.alerts["Удалить задание?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
+        confirmation.buttons["Отмена"].tap()
+
+        XCTAssertTrue(actions.exists)
+        actions.tap()
+        XCTAssertTrue(remove.waitForExistence(timeout: 10))
+        remove.tap()
+        confirmation = app.alerts["Удалить задание?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
+        confirmation.buttons["Удалить"].tap()
+        XCTAssertTrue(app.staticTexts["Нет заданий"].waitForExistence(timeout: 10))
+    }
+
     func testOpeningGroupShowsTheRightDayAndRejectsAnotherWeek() throws {
         let app = try launchWithFixture()
         let choose = app.buttons["choose-group"]
