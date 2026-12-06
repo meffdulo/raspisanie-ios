@@ -16,6 +16,7 @@ struct ScheduleScreen: View {
     @State private var browseMode: ScheduleMode?
     @State private var showCustomSource = false
     @State private var showTasks = false
+    @State private var showContacts = false
     @State private var taskDraft: PersonalTask?
     @State private var selection: ScheduleSelection?
     @State private var date: Date
@@ -87,6 +88,9 @@ struct ScheduleScreen: View {
                 apply(selected)
             }
         }
+        .sheet(isPresented: $showContacts) {
+            UniversityContactsScreen()
+        }
         .sheet(isPresented: $showTasks) {
             TaskScreen(date: date, initialDraft: taskDraft)
         }
@@ -133,6 +137,7 @@ struct ScheduleScreen: View {
                         Button(mode.russianTitle) { browseMode = mode }
                     }
                     Button("Свой источник JSON") { showCustomSource = true }
+                    Button("Контакты РГРТУ", systemImage: "phone") { showContacts = true }
                     if !lessons.isEmpty {
                         ShareLink(item: CalendarDocument(data: CalendarExport.day(date, lessons: lessons)),
                                   preview: SharePreview("Расписание Shhdule")) {
