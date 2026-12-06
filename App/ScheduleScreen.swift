@@ -13,10 +13,15 @@ struct ScheduleScreen: View {
     let cache: ScheduleCache
     @AppStorage("homeGroup") private var homeGroup = Data()
     @AppStorage("scheduleTheme") private var themeName = ScheduleTheme.shhware.rawValue
+    @AppStorage("classReminderMinutes") private var classLead = 0
+    @AppStorage("taskRemindersEnabled") private var taskReminders = false
+    @AppStorage("classReminderTimetable.v1") private var reminderTimetable = Data()
+    @AppStorage("personalTasks.v1") private var reminderTasks = Data()
     @State private var browseMode: ScheduleMode?
     @State private var showCustomSource = false
     @State private var showTasks = false
     @State private var showContacts = false
+    @State private var showReminders = false
     @State private var taskDraft: PersonalTask?
     @State private var selection: ScheduleSelection?
     @State private var date: Date
@@ -47,6 +52,11 @@ struct ScheduleScreen: View {
         (selection ?? home).map { Request(selection: $0, monday: monday, revision: revision) }
     }
     private var lessons: [Lesson] { week?.days[UniversityCalendar.dayIndex(date)] ?? [] }
+
+    private var reminderInputs: ReminderInputs {
+        ReminderInputs(classLead: classLead, taskReminders: taskReminders,
+                       timetable: reminderTimetable, tasks: reminderTasks)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -88,6 +98,9 @@ struct ScheduleScreen: View {
                 apply(selected)
             }
         }
+        .sheet(isPresented: $showReminders) {
+            ReminderSettings()
+        }
         .sheet(isPresented: $showContacts) {
             UniversityContactsScreen()
         }
@@ -114,6 +127,12 @@ struct ScheduleScreen: View {
             }
             .presentationDetents([.medium, .large])
         }
+        .task(id: reminderInputs) {
+            #if DEBUG
+            if FixtureTransport.source != nil { return }
+            #endif
+            await LocalReminders.shared.refresh(reminderInputs)
+        }
         .task(id: request) {
             await load(request)
         }
@@ -138,6 +157,7 @@ struct ScheduleScreen: View {
                     }
                     Button("Свой источник JSON") { showCustomSource = true }
                     Button("Контакты РГРТУ", systemImage: "phone") { showContacts = true }
+                    Button("Напоминания", systemImage: "bell") { showReminders = true }
                     if !lessons.isEmpty {
                         ShareLink(item: CalendarDocument(data: CalendarExport.day(date, lessons: lessons)),
                                   preview: SharePreview("Расписание Shhdule")) {
@@ -399,8 +419,11 @@ struct ScheduleScreen: View {
 
     private func apply(_ selected: ScheduleSelection) {
         if selected.mode == .group || selected.mode == .custom || selected.mode == .polytech {
-            if selected != home, WidgetStore.clear() {
-                WidgetCenter.shared.reloadAllTimelines()
+            if selected != home {
+                reminderTimetable = Data()
+                if WidgetStore.clear() {
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
             }
             homeGroup = (try? JSONEncoder().encode(selected)) ?? homeGroup
             selection = nil
@@ -422,6 +445,12 @@ struct ScheduleScreen: View {
         #if DEBUG
         if FixtureTransport.source != nil { return }
         #endif
+        let previous = try? JSONDecoder().decode(WidgetSchedule.self, from: reminderTimetable)
+        var timetable = previous ?? WidgetSchedule(label: request.selection.option.label)
+        timetable.record(week, monday: request.monday)
+        if timetable != previous, let encoded = try? JSONEncoder().encode(timetable) {
+            reminderTimetable = encoded
+        }
         if WidgetStore.record(week, label: request.selection.option.label, monday: request.monday) {
             WidgetCenter.shared.reloadAllTimelines()
         }
