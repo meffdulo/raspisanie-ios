@@ -1,5 +1,6 @@
 import ScheduleCore
 import SwiftUI
+import WidgetKit
 
 struct ScheduleScreen: View {
     private struct Request: Equatable {
@@ -393,6 +394,9 @@ struct ScheduleScreen: View {
 
     private func apply(_ selected: ScheduleSelection) {
         if selected.mode == .group || selected.mode == .custom || selected.mode == .polytech {
+            if selected != home, WidgetStore.clear() {
+                WidgetCenter.shared.reloadAllTimelines()
+            }
             homeGroup = (try? JSONEncoder().encode(selected)) ?? homeGroup
             selection = nil
         } else {
@@ -408,6 +412,16 @@ struct ScheduleScreen: View {
         ["LECTURE": "Лекция", "PRACTICE": "Практика", "LAB": "Лабораторная"][type] ?? type
     }
 
+    private func updateWidgets(for request: Request, week: ScheduleWeek) {
+        guard request.selection == home else { return }
+        #if DEBUG
+        if FixtureTransport.source != nil { return }
+        #endif
+        if WidgetStore.record(week, label: request.selection.option.label, monday: request.monday) {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
     @MainActor private func load(_ pending: Request?) async {
         guard let pending else { return }
         guard !Task.isCancelled, request == pending else { return }
@@ -418,6 +432,7 @@ struct ScheduleScreen: View {
            !Task.isCancelled, request == pending {
             loadedWeek = (pending, saved.week)
             fromCache = true
+            updateWidgets(for: pending, week: saved.week)
         }
         defer {
             if !Task.isCancelled, request == pending { loading = false }
@@ -428,6 +443,7 @@ struct ScheduleScreen: View {
             guard !Task.isCancelled, request == pending else { return }
             loadedWeek = (pending, incoming)
             fromCache = false
+            updateWidgets(for: pending, week: incoming)
             try await cache.store(incoming, for: pending.selection, monday: pending.monday)
         } catch {
             guard !Task.isCancelled, request == pending else { return }

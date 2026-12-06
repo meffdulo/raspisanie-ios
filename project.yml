@@ -9,7 +9,7 @@ targets:
   ShhSchedule:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, Shared]
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -19,8 +19,36 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         PRODUCT_BUNDLE_IDENTIFIER: org.example.shhschedule
         MARKETING_VERSION: "1.1.1"
-        CURRENT_PROJECT_VERSION: 2
+        CURRENT_PROJECT_VERSION: 3
+        CODE_SIGN_ENTITLEMENTS: Signing/ShhSchedule.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - package: ScheduleCore
+        product: ScheduleCore
+      - target: ShhduleWidgets
+        embed: true
+  ShhduleWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets, Shared]
+    info:
+      path: Generated/ShhduleWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: Shhdule Widgets
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.shhschedule.widgets
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.1.1"
+        CURRENT_PROJECT_VERSION: 3
+        CODE_SIGN_ENTITLEMENTS: Signing/ShhSchedule.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
     dependencies:
       - package: ScheduleCore
         product: ScheduleCore
