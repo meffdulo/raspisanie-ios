@@ -1,0 +1,283 @@
+<form method="get" action="/schedule-frame/lecturer" id="schedule-form" >
+					<div class="table-toolbar row space-2" style="padding-bottom: 10px">
+													<div >
+								<div class="column width-3">
+									<div class="field " ><label><span class="label">Факультет</span><div class="select-wrap"><select name="faculty" onchange="this.form.subFaculty.value=''; this.form.lecturer.value=''; this.form.submit();" ><option value="0" selected >-- Не выбран --</option><option value="1"  >ФРТ</option><option value="2"  >ФЭ</option><option value="3"  >ФАИТУ</option><option value="4"  >ФВТ</option><option value="5"  >ИЭФ</option><option value="10"  >ОА</option><option value="11"  >ИДО</option></select><div class="custom-select"></div></div></label></div>
+								</div>
+								<div class="column width-3">
+									<div class="field " ><label><span class="label">Кафедра</span><div data-component="SelectAutocomplete" class="select-autocomplete" :options="[]" id="field-sub-faculty" placeholder="-- Не выбрана --"  name="subFaculty" :value="0" ><input type="text" autocomplete="off" spellcheck="false" value="" id="field-sub-faculty" placeholder="-- Не выбрана --" ><i class="mdi"></i></div></label></div>
+								</div>
+							</div>
+							<div class="column" style="width: 250px">
+								<div class="field " ><label><span class="label">Преподаватель</span><div data-component="SelectAutocomplete" class="select-autocomplete" :options="[]" id="field-lecturer" placeholder="-- Не выбран --"  name="lecturer" :value="33" ><input type="text" autocomplete="off" spellcheck="false" value="Гришко Александр Яковлевич" id="field-lecturer" placeholder="-- Не выбран --" ><i class="mdi"></i></div></label></div>
+							</div>
+							<div class="column" style="width: 220px;">
+								<div class="field " ><label><span class="label">Неделя</span><div class="select-wrap"><select name="date" onchange="updateDate()" ><option value=""  >-- Не выбрана --</option><option value="2026-08-31"  >31.08.2026, числ.</option><option value="2026-09-07"  >07.09.2026, знам.</option><option value="2026-09-14"  >14.09.2026, числ.</option><option value="2026-09-21"  >21.09.2026, знам.</option><option value="2026-09-28"  >28.09.2026, числ.</option><option value="2026-10-05"  >05.10.2026, знам.</option><option value="2026-10-12"  >12.10.2026, числ.</option><option value="2026-10-19"  >19.10.2026, знам.</option><option value="2026-10-26"  >26.10.2026, числ.</option><option value="2026-11-02"  >02.11.2026, знам.</option><option value="2026-11-09"  >09.11.2026, числ.</option><option value="2026-11-16"  >16.11.2026, знам.</option><option value="2026-11-23"  >23.11.2026, числ.</option><option value="2026-11-30" selected >30.11.2026, знам. (текущая)</option><option value="2026-12-07"  >07.12.2026, числ.</option><option value="2026-12-14"  >14.12.2026, знам.</option><option value="2026-12-21"  >21.12.2026</option></select><div class="custom-select"></div></div></label></div>
+							</div>
+																			<div style="color: #576f7e; opacity: 0.8; font-size: 0.8rem; line-height: 1.4rem; margin-top: 18px; padding-left: 25px;" class="column">
+								<div>C - Центральный корпус</div>
+								<div>L - Лабораторный корпус</div>
+							</div>
+							<div style="color: #576f7e; opacity: 0.8; font-size: 0.8rem; line-height: 1.4rem; margin-top: 18px;" class="column">
+								<div>B - Бизнес-инкубатор</div>
+								<div>F - Первый корпус</div>
+							</div>
+											</div>
+				</form>
+<table class="table table-links-no-underline table-vertical-borders">
+					<tr class="table-row-height-large">
+						<th>Время</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">30 ноября</span>
+								Понедельник
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">1 декабря</span>
+								Вторник
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">2 декабря</span>
+								Среда
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">3 декабря</span>
+								Четверг
+							</th>
+													<th style="width: 200px" class="schedule-column-today">
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">4 декабря</span>
+								Пятница
+							</th>
+													<th style="width: 200px" >
+								<span style="font-size: 0.75rem; margin-bottom: -5px; display: block;">5 декабря</span>
+								Суббота
+							</th>
+											</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">08:10</div>
+									<div style="min-height: 35px;">09:45</div>
+															</td>
+																																<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2212&amp;date=2026-11-30"
+													>615</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=136&amp;date=2026-11-30"
+														>444&nbsp;C</a>											</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2206&amp;date=2026-11-30"
+													>610</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=113&amp;date=2026-11-30"
+														>130&nbsp;C</a>											</div>
+																			</td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Коммерческое право,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=1394&amp;date=2026-11-30"
+													>571</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=143&amp;date=2026-11-30"
+														>446&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">09:55</div>
+									<div style="min-height: 35px;">11:30</div>
+															</td>
+																																<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2211&amp;date=2026-11-30"
+													>614</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=113&amp;date=2026-11-30"
+														>130&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2206&amp;date=2026-11-30"
+													>610</a>, 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2208&amp;date=2026-11-30"
+													>611</a>, 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2210&amp;date=2026-11-30"
+													>612</a>, 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2215&amp;date=2026-11-30"
+													>618</a>, 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2217&amp;date=2026-11-30"
+													>619</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=99&amp;date=2026-11-30"
+														>324&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">11:40</div>
+									<div style="min-height: 35px;">13:15</div>
+															</td>
+																																<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2210&amp;date=2026-11-30"
+													>612</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=179&amp;date=2026-11-30"
+														>132&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2213&amp;date=2026-11-30"
+													>616</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=142&amp;date=2026-11-30"
+														>415&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">13:35</div>
+									<div style="min-height: 35px;">15:10</div>
+															</td>
+																																<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2208&amp;date=2026-11-30"
+													>611</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=109&amp;date=2026-11-30"
+														>402&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">15:20</div>
+									<div style="min-height: 35px;">16:55</div>
+															</td>
+																																<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">17:05</div>
+									<div style="min-height: 35px;">18:40</div>
+															</td>
+																																<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правоведение,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=961&amp;date=2026-11-30"
+													>2833</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=136&amp;date=2026-11-30"
+														>444&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-1" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-book-open-variant-outline table-icon"></i>Лек.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2277&amp;date=2026-11-30"
+													>6826</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=105&amp;date=2026-11-30"
+														>261а&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">18:50</div>
+									<div style="min-height: 35px;">20:15</div>
+															</td>
+																																<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правоведение,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=961&amp;date=2026-11-30"
+													>2833</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=136&amp;date=2026-11-30"
+														>444&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																																								<td></td>
+																																								<td class="schedule-cell schedule-lesson-type-3" style="vertical-align: top">
+																																											<div >
+												<span class="schedule-lesson-type-badge">
+													<i class="mdi mdi-function-variant table-icon"></i>Упр.
+												</span>Правовое регулирование инженерной деятельности,<br>гр. 													<a
+														style="font-weight: bold;"
+														href="/schedule-frame/group?group=2277&amp;date=2026-11-30"
+													>6826</a>, ауд. <a
+															href="/schedule-frame/classroom?classroom=105&amp;date=2026-11-30"
+														>261а&nbsp;C</a>											</div>
+																			</td>
+																																								<td></td>
+																					</tr>
+											<tr>
+							<td style="vertical-align: top;">
+																	<div style="font-weight: bold;font-size: 1rem;margin-top: 3px;">20:25</div>
+									<div style="min-height: 35px;">21:50</div>
+															</td>
+																																<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																																								<td></td>
+																					</tr>
+									</table>
