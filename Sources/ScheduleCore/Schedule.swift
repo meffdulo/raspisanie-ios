@@ -92,7 +92,7 @@ public struct ScheduleWeek: Codable, Sendable {
     }
 }
 
-public enum ScheduleError: LocalizedError {
+public enum ScheduleError: LocalizedError, Equatable {
     case invalidResponse, noTimetable, weekNotInWorkbook, unexpectedFormat, mismatchedSelection, malformedLesson, invalidTemplate
     case httpStatus(Int)
 
