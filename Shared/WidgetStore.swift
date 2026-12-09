@@ -21,11 +21,11 @@ enum WidgetStore {
     }
 
     @discardableResult
-    static func record(_ week: ScheduleWeek, label: String, monday: Date) -> Bool {
+    static func record(_ week: ScheduleWeek, label: String, monday: Date, isFallback: Bool) -> Bool {
         guard let url else { return false }
         let previous = read()
         var schedule = previous.flatMap { $0.label == label ? $0 : nil } ?? WidgetSchedule(label: label)
-        schedule.record(week, monday: monday)
+        schedule.record(week, monday: monday, isFallback: isFallback)
         guard schedule != previous, let data = try? JSONEncoder().encode(schedule),
               (try? data.write(to: url, options: .atomic)) != nil else { return false }
         return true

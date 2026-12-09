@@ -36,9 +36,9 @@ public struct CustomScheduleSource: ScheduleSource {
         var request = URLRequest(url: url, timeoutInterval: 10)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await Self.session.data(for: request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200, data.count <= 1_048_576 else {
-            throw ScheduleError.invalidResponse
-        }
+        guard let response = response as? HTTPURLResponse else { throw ScheduleError.invalidResponse }
+        guard response.statusCode == 200 else { throw ScheduleError.httpStatus(response.statusCode) }
+        guard data.count <= 1_048_576 else { throw ScheduleError.invalidResponse }
         return try Self.parse(data, group: selection.option.label, monday: monday)
     }
 

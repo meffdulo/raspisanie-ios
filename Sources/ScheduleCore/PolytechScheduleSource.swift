@@ -33,7 +33,8 @@ public struct PolytechScheduleSource: ScheduleSource {
         var url = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)!
         url.queryItems = [URLQueryItem(name: "format", value: "xlsx")]
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url.url!, timeoutInterval: 15))
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw ScheduleError.invalidResponse }
+        guard let response = response as? HTTPURLResponse else { throw ScheduleError.invalidResponse }
+        guard response.statusCode == 200 else { throw ScheduleError.httpStatus(response.statusCode) }
         return try PolytechWorkbook(data)
     }
 }
@@ -161,15 +162,17 @@ final class PolytechWorkbook {
         let years = matches(#"(20[0-9]{2})\s*[-–]\s*(20[0-9]{2})"#, in: value("C", 3)).first
         let year = UniversityCalendar.format(monday, as: "yyyy")
         let month = UniversityCalendar.calendar.component(.month, from: monday)
-        guard let years, years[month >= 8 ? 1 : 2] == year, legend < maxRow else {
-            throw ScheduleError.noTimetable
+        guard let years else { throw ScheduleError.unexpectedFormat }
+        guard years[month >= 8 ? 1 : 2] == year, legend < maxRow else {
+            throw ScheduleError.weekNotInWorkbook
         }
         let sunday = UniversityCalendar.addDays(6, to: monday)
         let dates = [monday, sunday].map { UniversityCalendar.format($0, as: "dd.MM") }.joined(separator: "-")
         let weekRows = (legend + 1)...maxRow
         let numerator = weekRows.contains { value("C", $0) == dates }
         let denominator = weekRows.contains { value("D", $0) == dates }
-        guard numerator != denominator else { throw ScheduleError.noTimetable }
+        guard numerator || denominator else { throw ScheduleError.weekNotInWorkbook }
+        guard numerator != denominator else { throw ScheduleError.unexpectedFormat }
 
         let weekdays = (0..<7).map {
             UniversityCalendar.format(UniversityCalendar.addDays($0, to: monday), as: "EEEE", locale: "ru_RU").capitalized

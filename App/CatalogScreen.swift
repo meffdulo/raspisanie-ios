@@ -87,7 +87,7 @@ struct CatalogScreen: View {
             let result = try await source.catalog(mode: mode, filters: pending.filters)
             if !Task.isCancelled, pending == request { catalog = result }
         } catch {
-            if !Task.isCancelled, pending == request { self.error = error.localizedDescription }
+            if !Task.isCancelled, pending == request { self.error = ScheduleError.displayMessage(for: error) }
         }
     }
 }

@@ -37,6 +37,21 @@ final class WidgetScheduleTests: XCTestCase {
         XCTAssertEqual(schedule.nextClasses(after: later).map(\.title), ["Дальняя пара"])
     }
 
+    func testOfflineFallbackCannotReplaceKnownDaysButCanFillMissingOnes() {
+        let start = UniversityCalendar.monday(containing: monday)
+        let tue = UniversityCalendar.addDays(1, to: start)
+        var schedule = WidgetSchedule(label: "610")
+        schedule.record(week([[lesson("Новая пара")]]), monday: start, now: start)
+        schedule.record(week([[], [lesson("Пара из кэша")]]), monday: start, now: start, isFallback: true)
+        XCTAssertEqual(schedule.day(containing: start)?.classes.map(\.title), ["Новая пара"])
+        XCTAssertEqual(schedule.nextClasses(after: start).map(\.title), ["Новая пара"])
+        XCTAssertEqual(schedule.day(containing: tue)?.classes.map(\.title), ["Пара из кэша"])
+
+        schedule.record(week([[], []]), monday: start, now: start)
+        XCTAssertEqual(schedule.day(containing: start)?.classes.count, 0)
+        XCTAssertTrue(schedule.nextClasses(after: start).isEmpty)
+    }
+
     func testRepeatedDownloadDoesNotChangeWidgetWithNewLessonUUIDs() {
         let start = UniversityCalendar.monday(containing: monday)
         var schedule = WidgetSchedule(label: "610")

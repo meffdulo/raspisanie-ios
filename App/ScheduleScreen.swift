@@ -395,7 +395,7 @@ struct ScheduleScreen: View {
 
     private func bottomBar(_ request: Request) -> some View {
         HStack {
-            Button("[ Обновить ]") { revision += 1 }
+            Button("[ Обновить ]") { revision += 1 }.accessibilityIdentifier("refresh-schedule")
             Spacer(minLength: 4)
             Button("[ Сегодня ]") { date = Date() }
             Spacer(minLength: 4)
@@ -440,18 +440,18 @@ struct ScheduleScreen: View {
         ["LECTURE": "Лекция", "PRACTICE": "Практика", "LAB": "Лабораторная"][type] ?? type
     }
 
-    private func updateWidgets(for request: Request, week: ScheduleWeek) {
+    private func updateWidgets(for request: Request, week: ScheduleWeek, isFallback: Bool = false) {
         guard request.selection == home else { return }
         #if DEBUG
         if FixtureTransport.source != nil { return }
         #endif
         let previous = try? JSONDecoder().decode(WidgetSchedule.self, from: reminderTimetable)
         var timetable = previous ?? WidgetSchedule(label: request.selection.option.label)
-        timetable.record(week, monday: request.monday)
+        timetable.record(week, monday: request.monday, isFallback: isFallback)
         if timetable != previous, let encoded = try? JSONEncoder().encode(timetable) {
             reminderTimetable = encoded
         }
-        if WidgetStore.record(week, label: request.selection.option.label, monday: request.monday) {
+        if WidgetStore.record(week, label: request.selection.option.label, monday: request.monday, isFallback: isFallback) {
             WidgetCenter.shared.reloadAllTimelines()
         }
     }
@@ -461,12 +461,13 @@ struct ScheduleScreen: View {
         guard !Task.isCancelled, request == pending else { return }
         loading = true
         error = nil
-        fromCache = false
+        // Keep a currently visible week while refreshing even if writing the disk cache failed.
+        fromCache = week != nil
         if let saved = await cache.snapshot(for: pending.selection, monday: pending.monday),
-           !Task.isCancelled, request == pending {
+           !Task.isCancelled, request == pending, week == nil {
             loadedWeek = (pending, saved.week)
             fromCache = true
-            updateWidgets(for: pending, week: saved.week)
+            updateWidgets(for: pending, week: saved.week, isFallback: true)
         }
         defer {
             if !Task.isCancelled, request == pending { loading = false }
@@ -478,10 +479,10 @@ struct ScheduleScreen: View {
             loadedWeek = (pending, incoming)
             fromCache = false
             updateWidgets(for: pending, week: incoming)
-            try await cache.store(incoming, for: pending.selection, monday: pending.monday)
+            try? await cache.store(incoming, for: pending.selection, monday: pending.monday)
         } catch {
             guard !Task.isCancelled, request == pending else { return }
-            self.error = error.localizedDescription
+            self.error = ScheduleError.displayMessage(for: error)
         }
     }
 }

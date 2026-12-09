@@ -40,6 +40,24 @@ final class RsreuTests: XCTestCase {
         XCTAssertEqual(informatics.first?.teacherLinks.count, 2)
     }
 
+    func testUnpublishedWeekIsNotAValidEmptyWeek() throws {
+        let html = try fixture().replacingOccurrences(of: "table-vertical-borders", with: "placeholder")
+        XCTAssertThrowsError(try RsreuParser.week(html, selection: selection, monday: monday)) {
+            XCTAssertEqual($0 as? ScheduleError, .noTimetable)
+        }
+    }
+
+    func testTransportMessagesDistinguishCommonFailures() {
+        let offline = ScheduleError.displayMessage(for: URLError(.notConnectedToInternet))
+        let timeout = ScheduleError.displayMessage(for: URLError(.timedOut))
+        let dns = ScheduleError.displayMessage(for: URLError(.dnsLookupFailed))
+        let upstream = ScheduleError.displayMessage(for: ScheduleError.httpStatus(503))
+        let unpublished = ScheduleError.displayMessage(for: ScheduleError.noTimetable)
+        let workbook = ScheduleError.displayMessage(for: ScheduleError.weekNotInWorkbook)
+        XCTAssertEqual(Set([offline, timeout, dns, upstream, unpublished, workbook]).count, 6)
+        XCTAssertTrue(upstream.contains("503"))
+    }
+
     func testRejectsWrongWeekAndWrongGroup() throws {
         let html = try fixture()
         let otherGroup = ScheduleSelection(mode: .group, filters: selection.filters, option: .init(value: "2207", label: "610М"))

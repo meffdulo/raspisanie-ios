@@ -93,12 +93,35 @@ public struct ScheduleWeek: Codable, Sendable {
 }
 
 public enum ScheduleError: LocalizedError {
-    case invalidResponse, noTimetable, unexpectedFormat, mismatchedSelection, malformedLesson, invalidTemplate
+    case invalidResponse, noTimetable, weekNotInWorkbook, unexpectedFormat, mismatchedSelection, malformedLesson, invalidTemplate
+    case httpStatus(Int)
+
+    public static func displayMessage(for error: Error) -> String {
+        if let sourceError = error as? ScheduleError {
+            return sourceError.localizedDescription
+        }
+        if let network = error as? URLError {
+            switch network.code {
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
+                return "Нет подключения к интернету. Проверьте сеть и обновите расписание."
+            case .timedOut:
+                return "Сервер расписания не ответил вовремя. Попробуйте ещё раз."
+            case .dnsLookupFailed, .cannotFindHost:
+                return "Не удалось найти сервер расписания. Проверьте подключение или адрес источника."
+            case .cannotConnectToHost:
+                return "Не удалось подключиться к серверу расписания. Попробуйте позже."
+            default: break
+            }
+        }
+        return "Не удалось загрузить расписание. Попробуйте ещё раз."
+    }
 
     public var errorDescription: String? {
         switch self {
         case .invalidResponse: return "Сервер расписания вернул ошибку."
         case .noTimetable: return "Расписание на эту неделю не опубликовано."
+        case .weekNotInWorkbook: return "Этой недели нет в таблице расписания Политеха."
+        case .httpStatus(let code): return "Сервер расписания вернул ошибку HTTP \(code)."
         case .unexpectedFormat: return "Формат расписания изменился."
         case .mismatchedSelection: return "Сайт вернул расписание для другого запроса."
         case .invalidTemplate: return "Укажите адрес HTTPS с параметрами {group} и {week}."

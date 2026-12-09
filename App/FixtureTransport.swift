@@ -17,6 +17,20 @@ final class FixtureTransport: URLProtocol {
     static let cache = ScheduleCache(file: FileManager.default.temporaryDirectory
         .appendingPathComponent("schedule-ui-tests.\(UUID()).json"))
 
+    private static let weekRequests = NSLock()
+    private static var loadedWeek = false
+
+    private static func simulateOffline(for url: URL) -> Bool {
+        guard ProcessInfo.processInfo.environment["SCHEDULE_TEST_OFFLINE_AFTER_WEEK"] == "1",
+              URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains(where: { $0.name == "date" }) == true
+        else { return false }
+        weekRequests.lock()
+        defer { weekRequests.unlock() }
+        let offline = loadedWeek
+        loadedWeek = true
+        return offline
+    }
+
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
@@ -25,6 +39,10 @@ final class FixtureTransport: URLProtocol {
               let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
                                              headerFields: ["Content-Type": "text/html; charset=utf-8"]) else {
             client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+            return
+        }
+        if Self.simulateOffline(for: url) {
+            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
             return
         }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)

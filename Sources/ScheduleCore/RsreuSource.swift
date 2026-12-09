@@ -48,10 +48,10 @@ public struct RsreuSource: ScheduleSource {
         request.setValue("ShhSchedule-iOS/1.0", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         guard let response = response as? HTTPURLResponse,
-              response.statusCode == 200,
               response.url?.host == url.host,
-              response.url?.scheme == "https",
-              data.count <= 2 * 1_024 * 1_024,
+              response.url?.scheme == "https" else { throw ScheduleError.invalidResponse }
+        guard response.statusCode == 200 else { throw ScheduleError.httpStatus(response.statusCode) }
+        guard data.count <= 2 * 1_024 * 1_024,
               let html = String(data: data, encoding: .utf8) else {
             throw ScheduleError.invalidResponse
         }

@@ -1,10 +1,11 @@
 import XCTest
 
 final class LaunchTests: XCTestCase {
-    private func launchWithFixture() throws -> XCUIApplication {
+    private func launchWithFixture(offlineAfterWeek: Bool = false) throws -> XCUIApplication {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "rsreu-610", withExtension: "html"))
         let app = XCUIApplication()
         app.launchEnvironment["SCHEDULE_TEST_HTML"] = try Data(contentsOf: url).base64EncodedString()
+        if offlineAfterWeek { app.launchEnvironment["SCHEDULE_TEST_OFFLINE_AFTER_WEEK"] = "1" }
         app.launch()
         return app
     }
@@ -71,6 +72,26 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
         confirmation.buttons["Удалить"].tap()
         XCTAssertTrue(app.staticTexts["Нет заданий"].waitForExistence(timeout: 10))
+    }
+
+    func testOfflineRefreshKeepsTheLoadedDay() throws {
+        let app = try launchWithFixture(offlineAfterWeek: true)
+        let choose = app.buttons["choose-group"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
+        choose.tap()
+        let group = app.buttons["610"]
+        XCTAssertTrue(group.waitForExistence(timeout: 10))
+        group.tap()
+        let tuesday = app.buttons["вторник, 1 декабря"]
+        XCTAssertTrue(tuesday.waitForExistence(timeout: 10))
+        tuesday.tap()
+        let lesson = app.staticTexts["Правовое регулирование инженерной деятельности"]
+        XCTAssertTrue(lesson.waitForExistence(timeout: 10))
+        app.buttons["refresh-schedule"].tap()
+        XCTAssertTrue(app.staticTexts["Нет подключения к интернету. Проверьте сеть и обновите расписание."]
+            .waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Сохранённое расписание"].exists)
+        XCTAssertTrue(lesson.exists)
     }
 
     func testOpeningGroupShowsTheRightDayAndRejectsAnotherWeek() throws {

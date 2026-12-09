@@ -19,15 +19,19 @@ public struct WidgetSchedule: Codable, Equatable, Sendable {
 
     public init(label: String) { self.label = label }
 
-    public mutating func record(_ week: ScheduleWeek, monday: Date, now: Date = Date()) {
+    /// Only a fresh download may replace days that the widget already knows.
+    public mutating func record(_ week: ScheduleWeek, monday: Date, now: Date = Date(), isFallback: Bool = false) {
         let start = UniversityCalendar.monday(containing: monday)
         let end = UniversityCalendar.addDays(7, to: start)
         let firstRetained = UniversityCalendar.addDays(-7, to: now)
         let lastRetained = UniversityCalendar.addDays(21, to: now)
-        days.removeAll { $0.date < firstRetained || $0.date >= lastRetained || ($0.date >= start && $0.date < end) }
+        days.removeAll {
+            $0.date < firstRetained || $0.date >= lastRetained || (!isFallback && ($0.date >= start && $0.date < end))
+        }
         for (index, lessons) in week.days.prefix(7).enumerated() {
             let date = UniversityCalendar.addDays(index, to: start)
-            guard date >= firstRetained, date < lastRetained else { continue }
+            guard date >= firstRetained, date < lastRetained,
+                  !isFallback || day(containing: date) == nil else { continue }
             let classes = lessons.enumerated().map { position, lesson in
                 let interval = LessonTime(lesson.time)?.interval(on: date)
                 return Class(id: "\(date.timeIntervalSinceReferenceDate)-\(position)", title: lesson.title, time: lesson.time, room: lesson.rooms,
