@@ -10,6 +10,29 @@ final class LaunchTests: XCTestCase {
         return app
     }
 
+    func testCustomThemeCanBeSavedAndReopened() throws {
+        let app = try launchWithFixture()
+        let menu = app.buttons["Меню"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        let theme = app.buttons["Тема и виджеты"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10))
+        theme.tap()
+        let custom = app.buttons["Своя тёмная"]
+        XCTAssertTrue(custom.waitForExistence(timeout: 10))
+        custom.tap()
+        let color = app.buttons["Сбросить цвета"]
+        if !color.isHittable { app.swipeUp() }
+        XCTAssertTrue(color.waitForExistence(timeout: 10))
+        app.buttons["Сохранить"].tap()
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        XCTAssertTrue(theme.waitForExistence(timeout: 10))
+        theme.tap()
+        XCTAssertTrue(custom.waitForExistence(timeout: 10))
+        XCTAssertTrue(custom.isSelected)
+    }
+
     func testFreshLaunchClosesGroupCatalog() throws {
         let app = try launchWithFixture()
         let choose = app.buttons["choose-group"]

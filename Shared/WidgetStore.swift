@@ -3,16 +3,29 @@ import ScheduleCore
 
 enum WidgetStore {
     private static let group = "group.org.example.shhschedule"
-    private static let file = "widget-timetable-v1.json"
-    private static var url: URL? {
+    private static var url: URL? { container?.appendingPathComponent("widget-timetable-v1.json") }
+    private static var themeURL: URL? { container?.appendingPathComponent("widget-theme-v1.json") }
+
+    private static var container: URL? {
         let groups = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
         let adjusted = groups.filter { $0 == group || $0.hasPrefix(group + ".") }
         for identifier in [group] + adjusted {
             if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier) {
-                return url.appendingPathComponent(file)
+                return url
             }
         }
         return nil
+    }
+
+    static func readTheme() -> ScheduleTheme? {
+        guard let themeURL, let data = try? Data(contentsOf: themeURL) else { return nil }
+        return try? JSONDecoder().decode(ScheduleTheme.self, from: data)
+    }
+
+    @discardableResult
+    static func recordTheme(_ theme: ScheduleTheme) -> Bool {
+        guard let themeURL, theme != readTheme(), let data = try? JSONEncoder().encode(theme) else { return false }
+        return (try? data.write(to: themeURL, options: .atomic)) != nil
     }
 
     static func read() -> WidgetSchedule? {

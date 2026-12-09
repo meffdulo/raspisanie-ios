@@ -5,6 +5,7 @@ import WidgetKit
 private struct ScheduleEntry: TimelineEntry {
     let date: Date
     let schedule: WidgetSchedule?
+    var theme = ScheduleTheme()
     var placeholder = false
 }
 
@@ -14,18 +15,19 @@ private struct ScheduleProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ScheduleEntry) -> Void) {
-        completion(ScheduleEntry(date: .now, schedule: WidgetStore.read(), placeholder: context.isPreview))
+        completion(ScheduleEntry(date: .now, schedule: WidgetStore.read(), theme: WidgetStore.readTheme() ?? ScheduleTheme(), placeholder: context.isPreview))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ScheduleEntry>) -> Void) {
         let now = Date()
         let schedule = WidgetStore.read()
+        let theme = WidgetStore.readTheme() ?? ScheduleTheme()
         let nextMidnight = UniversityCalendar.calendar.startOfDay(for: UniversityCalendar.addDays(1, to: now))
         let changes = (schedule?.day(containing: now)?.classes ?? [])
             .flatMap { [$0.start, $0.end].compactMap { $0 } }
             .filter { $0 > now && $0 < nextMidnight }
         let times = [now] + Array(Set(changes)).sorted() + [nextMidnight]
-        completion(Timeline(entries: times.map { ScheduleEntry(date: $0, schedule: schedule) },
+        completion(Timeline(entries: times.map { ScheduleEntry(date: $0, schedule: schedule, theme: theme) },
                             policy: .after(nextMidnight.addingTimeInterval(60))))
     }
 }
@@ -35,6 +37,7 @@ private struct ScheduleWidgetView: View {
     let entry: ScheduleEntry
     let nextOnly: Bool
 
+    private var theme: ScheduleTheme { entry.theme }
     private var day: WidgetSchedule.Day? { entry.schedule?.day(containing: entry.date) }
     private var displayed: [WidgetSchedule.Class] {
         nextOnly ? entry.schedule?.nextClasses(after: entry.date) ?? [] : day?.classes ?? []
@@ -43,11 +46,13 @@ private struct ScheduleWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(nextOnly ? "Ближайшая пара" : "Расписание на сегодня")
-                .font(.headline)
+                .font(.system(.headline, design: theme.fontDesign))
+                .foregroundStyle(theme.accent)
+                .widgetAccentable()
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
             if let schedule = entry.schedule {
-                Text(schedule.label).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(schedule.label).font(.caption).foregroundStyle(theme.muted).lineLimit(1)
             }
             if entry.placeholder && displayed.isEmpty {
                 Text("08:30–10:05").font(.caption.monospacedDigit())
@@ -55,7 +60,7 @@ private struct ScheduleWidgetView: View {
             } else if displayed.isEmpty {
                 Text(day == nil ? "Открой Shhdule и загрузи расписание." : (nextOnly ? "Ближайших пар нет в загруженном расписании." : "Сегодня нет пар"))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.muted)
             } else {
                 ForEach(Array(displayed.prefix(limit))) { item in
                     VStack(alignment: .leading, spacing: 1) {
@@ -64,10 +69,10 @@ private struct ScheduleWidgetView: View {
                             Text(UniversityCalendar.format(start, as: "EEE, d MMM", locale: "ru_RU"))
                                 .font(.caption2)
                         }
-                        Text(item.time).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(item.time).font(.caption2.monospacedDigit()).foregroundStyle(theme.muted)
                         Text(item.title).font(.caption.weight(.semibold)).lineLimit(nextOnly ? 2 : 1)
                         if nextOnly && !item.room.isEmpty {
-                            Text(item.room).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            Text(item.room).font(.caption2).foregroundStyle(theme.muted).lineLimit(1)
                         }
                     }
                 }
@@ -75,7 +80,8 @@ private struct ScheduleWidgetView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .foregroundStyle(theme.foreground)
+        .containerBackground(for: .widget) { theme.background }
     }
 }
 

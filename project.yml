@@ -19,7 +19,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         PRODUCT_BUNDLE_IDENTIFIER: org.example.shhschedule
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: 4
+        CURRENT_PROJECT_VERSION: 5
         CODE_SIGN_ENTITLEMENTS: Signing/ShhSchedule.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
     dependencies:
@@ -44,7 +44,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: org.example.shhschedule.widgets
         SWIFT_VERSION: "5.0"
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: 4
+        CURRENT_PROJECT_VERSION: 5
         CODE_SIGN_ENTITLEMENTS: Signing/ShhSchedule.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         TARGETED_DEVICE_FAMILY: "1,2"

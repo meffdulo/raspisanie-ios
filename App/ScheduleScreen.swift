@@ -12,7 +12,10 @@ struct ScheduleScreen: View {
     let source: any ScheduleSource
     let cache: ScheduleCache
     @AppStorage("homeGroup") private var homeGroup = Data()
-    @AppStorage("scheduleTheme") private var themeName = ScheduleTheme.shhware.rawValue
+    @AppStorage("scheduleTheme") private var themeName = ScheduleTheme.Preset.shhware.rawValue
+    @AppStorage("scheduleThemeSurface") private var themeSurface = ThemeSurface.ink.rawValue
+    @AppStorage("scheduleThemeHighlight") private var themeHighlight = ThemeHighlight.lavender.rawValue
+    @State private var showTheme = false
     @AppStorage("classReminderMinutes") private var classLead = 0
     @AppStorage("taskRemindersEnabled") private var taskReminders = false
     @AppStorage("classReminderTimetable.v1") private var reminderTimetable = Data()
@@ -45,7 +48,11 @@ struct ScheduleScreen: View {
         return loadedWeek.value
     }
 
-    private var theme: ScheduleTheme { ScheduleTheme(rawValue: themeName) ?? .shhware }
+    private var theme: ScheduleTheme {
+        ScheduleTheme(preset: ScheduleTheme.Preset(rawValue: themeName) ?? .shhware,
+                      surface: ThemeSurface(rawValue: themeSurface) ?? .ink,
+                      highlight: ThemeHighlight(rawValue: themeHighlight) ?? .lavender)
+    }
     private var monday: Date { UniversityCalendar.monday(containing: date) }
     private var home: ScheduleSelection? { try? JSONDecoder().decode(ScheduleSelection.self, from: homeGroup) }
     private var request: Request? {
@@ -61,7 +68,7 @@ struct ScheduleScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            if theme == .shhware {
+            if theme.preset == .shhware {
                 ShhwareCat().frame(height: 52)
             }
             rule
@@ -97,6 +104,19 @@ struct ScheduleScreen: View {
             CatalogScreen(mode: mode, source: activeSource(for: mode)) { selected in
                 apply(selected)
             }
+        }
+        .sheet(isPresented: $showTheme) {
+            ThemeSettings(theme: theme) { updated in
+                themeName = updated.preset.rawValue
+                themeSurface = updated.surface.rawValue
+                themeHighlight = updated.highlight.rawValue
+            }
+        }
+        .onChange(of: theme, initial: true) { _, value in
+            #if DEBUG
+            if FixtureTransport.source != nil { return }
+            #endif
+            if WidgetStore.recordTheme(value) { WidgetCenter.shared.reloadAllTimelines() }
         }
         .sheet(isPresented: $showReminders) {
             ReminderSettings()
@@ -164,11 +184,7 @@ struct ScheduleScreen: View {
                             Label("Экспорт дня в календарь", systemImage: "calendar.badge.plus")
                         }
                     }
-                    Picker("Тема", selection: $themeName) {
-                        ForEach(ScheduleTheme.allCases) { item in
-                            Text(item.rawValue).tag(item.rawValue)
-                        }
-                    }
+                    Button("Тема и виджеты", systemImage: "paintpalette") { showTheme = true }
                 } label: {
                     Image(systemName: "line.3.horizontal")
                         .frame(width: 44, height: 44)
@@ -187,7 +203,7 @@ struct ScheduleScreen: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Задания")
                 .accessibilityIdentifier("open-tasks")
-                if theme == .shhware {
+                if theme.preset == .shhware {
                     Image("ShhMark")
                         .resizable()
                         .interpolation(.none)
